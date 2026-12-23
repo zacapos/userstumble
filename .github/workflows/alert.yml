@@ -30,7 +30,9 @@ jobs:
         run: bash scripts/raise-alert.sh Practice ${{ github.run_id }}
       - if: github.event_name == 'workflow_run'
         run: |
+          failed=$(gh run view "$ID" --json jobs -q '[.jobs[] | select(.conclusion == "failure" or .conclusion == "timed_out")] | length')
           if [ "$TRY" = 1 ]; then echo "First failure, trying again."; gh run rerun "$ID" --failed; exit 0; fi
+          if [ "$failed" = 0 ]; then echo "Nothing failed, GitHub had no free computer."; exit 0; fi
           last=$(gh run list -w "$NAME" -b main -s completed -L 20 --json databaseId,conclusion -q "[.[] | select(.databaseId < $ID and .conclusion != \"cancelled\")][0].conclusion")
           if [ "$last" = failure ]; then echo "Already known, no second alert."; exit 0; fi
           bash scripts/raise-alert.sh "$NAME" "$ID"
