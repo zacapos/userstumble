@@ -1,0 +1,25 @@
+name: Health log
+# After every check, writes down what broke, when, and what fixed it, on the "health" branch.
+on:
+  workflow_run:
+    workflows: [Watch, Tests, Release]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions: { contents: write, actions: read }
+concurrency: health
+jobs:
+  log:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, fetch-depth: 0 }
+      - run: |
+          new=$(mktemp -d); git show origin/health:health.json > "$new/old.json" 2>/dev/null || true
+          node scripts/health.js "$new/old.json" "$new/health.json"; rm -f "$new/old.json"
+          cd "$new"; git init -q -b health; git add health.json
+          git -c user.name=github-actions -c user.email=actions@users.noreply.github.com commit -qm "Health log"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" health

@@ -13,5 +13,6 @@ Email [tryuserstumble@gmail.com](mailto:tryuserstumble@gmail.com) with what you 
 - A live app is only tested after you confirm, on the page, that you own it or have permission.
 - Live websites are look-only unless you allow forms.
 - Robot checks are never bypassed.
+- Updates only come from this project's releases on GitHub, after every test has passed.
 
 No software is perfectly secure. Your AI assistant reads the pages it tests, and pages can contain misleading text, so only test apps you trust.

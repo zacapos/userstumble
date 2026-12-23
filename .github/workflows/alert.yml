@@ -3,7 +3,7 @@ name: Alert
 # which wakes the assistant that looks after this project. One alert per problem.
 on:
   workflow_run:
-    workflows: [Watch, Tests, Small fix]
+    workflows: [Watch, Tests, Release, Small fix]
     types: [completed]
     branches: [main, "claude/fix-*"]
   workflow_dispatch: # a practice alert
@@ -31,8 +31,6 @@ jobs:
       - if: github.event_name == 'workflow_run'
         run: |
           failed=$(gh run view "$ID" --json jobs -q '[.jobs[] | select(.conclusion == "failure" or .conclusion == "timed_out")] | length')
-          failed=$(gh run view "$ID" --json jobs -q '[.jobs[] | select(.conclusion == "failure" or .conclusion == "timed_out")] | length')
-          if [ "$TRY" = 1 ]; then echo "First failure, trying again."; gh run rerun "$ID" --failed; exit 0; fi
           if [ "$failed" = 0 ]; then # nothing really failed, GitHub had no free computer
             if [ "$TRY" -lt 5 ]; then echo "No free computer, trying again."; gh run rerun "$ID" --failed; fi; exit 0
           fi
