@@ -1,5 +1,5 @@
 // The AI people. Their limits (screen, patience, how much they read) are enforced by the tool, not just suggested to the agent.
-import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { HOME } from './store.js';
+import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { HOME, readFile } from './store.js';
 const PHONE = { width: 390, height: 760 }, LAPTOP = { width: 1280, height: 800 }, BIG_TEXT = { width: 300, height: 585 };
 export const PEOPLE = {
   margaret: {
@@ -58,7 +58,7 @@ export const SEVERITY = { stops: 'Stops people', slows: 'Slows people down', min
 const FILE = path.join(HOME, 'people.json');
 const PATIENCE = { low: { patience: 8, words: 60, skims: true }, normal: { patience: 12, words: 200, skims: false }, high: { patience: 16, words: 400, skims: false } };
 const COLORS = ['#6366f1', '#0891b2', '#c026d3', '#b45309', '#64748b'];
-const own = () => { try { return JSON.parse(fs.readFileSync(FILE, 'utf8')); } catch { return {}; } };
+const own = () => Object.fromEntries(Object.entries(readFile(FILE, {})).filter(([, p]) => p?.name && p.viewport && p.details));
 const keep = (o) => { fs.mkdirSync(HOME, { recursive: true, mode: 0o700 }); fs.writeFileSync(FILE + '.tmp', JSON.stringify(o, null, 1), { mode: 0o600 }); fs.renameSync(FILE + '.tmp', FILE); };
 const line = (v, what, min, max) => { const s = String(v ?? '').replace(/\s+/g, ' ').trim(); if (s.length < min) throw new Error(`${what} is missing or too short.`); if (s.length > max) throw new Error(`${what} is too long.`); return s; };
 export const everyone = () => ({ ...PEOPLE, ...own() });

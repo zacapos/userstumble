@@ -1,10 +1,9 @@
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { fileURLToPath } from 'node:url';
 import { Runs, loadRun } from './runs.js'; import { everyone, addPerson, removePerson, DEFAULTS, MOST } from './people.js'; import { Jobs } from './jobs.js'; import { AGAIN, TELL } from './brief.js'; import { ideas } from './ideas.js';
-import { HOME, RUNS, SERVER_FILE, addApp, listApps, listRuns, removeApp, allow, validId } from './store.js';
+import { HOME, HOME_ID, RUNS, VERSION, closeOldRuns, SERVER_FILE, addApp, listApps, listRuns, removeApp, allow, validId } from './store.js';
 import { auth, whoIs, hasUsers, anyoneReady, NEEDS_LOGIN } from './accounts.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), WEB = path.join(ROOT, 'web'), COOKIE = 'userstumble_session';
-const { version: VERSION } = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json')));
 const TYPES = { '.md': 'text/plain; charset=utf-8', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 const BASE = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin', 'X-Frame-Options': 'DENY', 'Cross-Origin-Opener-Policy': 'same-origin', 'Content-Security-Policy': "default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'", 'Cross-Origin-Resource-Policy': 'same-origin' };
 
@@ -51,7 +50,7 @@ export async function serve({ port = Number(process.env.USERSTUMBLE_PORT) || 474
       }
       if (req.method !== 'GET') return json(res, 405, { error: 'Not allowed' });
       if (url.pathname === '/api/session') return json(res, 200, { signedUp: hasUsers(), user: me && { name: me.name, email: me.email, mustAgree: me.mustAgree } });
-      if (url.pathname === '/api/ping') return json(res, 200, { ok: true, greeted: greeted || !!jobs.agent });
+      if (url.pathname === '/api/ping') return json(res, 200, { ok: true, greeted: greeted || !!jobs.agent, version: VERSION, home: HOME_ID, busy: runs.live.size > 0 });
       if (['/legal/terms', '/legal/privacy'].includes(url.pathname)) return file(res, path.join(ROOT, 'legal', parts[1].toUpperCase() + '.md'), 'no-cache');
       if (['api', 'shots'].includes(parts[0]) && (!me || me.mustAgree)) return json(res, 401, { error: 'Log in first.' });
       if (parts[0] === 'api') {
@@ -59,7 +58,7 @@ export async function serve({ port = Number(process.env.USERSTUMBLE_PORT) || 474
         if (parts[1] === 'agent') return json(res, 200, { agent: jobs.status });
         if (parts[1] === 'runs' && !parts[2]) return json(res, 200, listRuns());
         if (parts[1] === 'apps') return json(res, 200, listApps());
-        if (parts[1] === 'runs') { const r = loadRun(parts[2]); if (r) for (const t of Object.values(r.testers)) for (const s of t.steps) delete s.seen; return r ? json(res, 200, r) : json(res, 404, { error: 'No such test' }); }
+        if (parts[1] === 'runs') { const r = loadRun(parts[2]); if (r) for (const t of Object.values(r.testers)) for (const s of t.steps) delete s.seen; return r ? json(res, 200, r) : json(res, 404, { error: 'That test is not on this computer.' }); }
         if (parts[1] === 'events') {
           res.writeHead(200, { ...BASE, 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', Connection: 'keep-alive' }); res.write(': hello\n\n'); watchers.add(res);
           const beat = setInterval(() => res.write(': beat\n\n'), 20000); req.on('close', () => { clearInterval(beat); watchers.delete(res); }); return;
@@ -78,9 +77,15 @@ export async function serve({ port = Number(process.env.USERSTUMBLE_PORT) || 474
   let shown = null; const pulse = setInterval(() => { const n = jobs.status?.name || null; if (n !== shown) { shown = n; tell({ agent: jobs.status }); } }, 10000);
   const timer = setInterval(() => { if (!watchers.size && Date.now() - last > idleMs) shutdown(); }, 60000);
   const listen = (n) => new Promise((ok, no) => { server.once('error', no); server.listen(n, '127.0.0.1', () => { server.off('error', no); ok(); }); });
-  try { await listen(port); } catch (e) { if (e.code !== 'EADDRINUSE') throw e; await listen(0); }
+  try { await listen(port); } catch (e) { if (e.code !== 'EADDRINUSE') throw e;
+    // Two commands at once can both try to start it. The second one leaves it to the first.
+    const there = await fetch(`http://127.0.0.1:${port}/api/ping`, { signal: AbortSignal.timeout(2000) }).then((r) => r.json()).catch(() => null);
+    if (there?.home === HOME_ID) { clearInterval(timer); clearInterval(pulse); return { already: true, port }; }
+    await listen(0);
+  }
+  closeOldRuns();
   const info = { pid: process.pid, port: server.address().port, token };
   fs.mkdirSync(HOME, { recursive: true, mode: 0o700 }); fs.writeFileSync(SERVER_FILE, JSON.stringify(info), { mode: 0o600 });
   if (!process.env.USERSTUMBLE_IN_TEST) { process.on('SIGTERM', shutdown); process.on('SIGINT', shutdown); }
-  return { ...info, shutdown, runs };
+  return { ...info, shutdown, runs, jobs };
 }

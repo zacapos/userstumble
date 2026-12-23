@@ -36,7 +36,7 @@ async function main() {
   if (!cmd || v.help || cmd === 'help') return console.log(HELP);
   const base = { run: v.run, who: v.who };
   switch (cmd) {
-    case 'serve': { const { serve } = await import('../src/server.js'); const s = await serve(v.port ? { port: Number(v.port) } : {}); console.log(`Running at http://localhost:${s.port}`); return; }
+    case 'serve': { const { serve } = await import('../src/server.js'); const s = await serve(v.port ? { port: Number(v.port) } : {}); console.log(`${s.already ? 'Already running' : 'Running'} at http://localhost:${s.port}`); if (s.already) process.exit(0); return; }
     case 'mcp': return (await import('../src/mcp.js')).startMcp();
     case 'guide': return console.log(fs.readFileSync(path.join(ROOT, 'docs', 'GUIDE.md'), 'utf8'));
     case 'people': return console.log(Object.entries(everyone()).map(([k, p]) => brief(k, p)).join('\n\n'));

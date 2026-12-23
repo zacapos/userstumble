@@ -22,8 +22,9 @@ await press('sam', 'Create workspace', 'Only button here, so sure.'); await call
 await press('grace', 'Prices', 'What does it cost?'); await call('finish', { who: 'grace', result: 'done', thought: 'Six a month, billed yearly. At least I know.' });
 await call('problem', { who: 'margaret', step: 1, severity: 'stops', circle: 'Create workspace', title: 'Nobody knows "Create workspace" adds a plant', story: 'I came to add my fern. The only button said Create workspace, and I haven\'t got a workspace, dear, I\'m retired.', fix: 'Change the button on the home page from Create workspace to Add your first plant.' });
 await call('problem', { who: 'sam', step: 2, severity: 'stops', circle: 'Card number', title: 'It asks for a card before showing one plant', story: 'It wanted my card and I had not even seen a plant yet, so I left.', fix: 'Remove the card number box from the first page. Ask for payment later.' });
-await call('report', { summary: 'Two of three people left before adding a plant.' });
+await call('report', { summary: 'Two of three people left before adding a plant. Nobody knew what a workspace was.', good: 'The prices were easy to find.' });
 await page.goto(`${O}/#/test/${id}/1`); await page.reload(); await page.waitForTimeout(700); await shot('3-fix');
+await page.goto(`${O}/#/test/${id}/end`); await page.reload(); await page.waitForTimeout(700); await shot('4-report');
 
 // The big picture at the top, in the same style as the page.
 const pic = `/shots/${id}/margaret-001.jpg`, run = await page.evaluate((u) => fetch(u).then((r) => r.json()), `/api/runs/${id}`), b = run.problems[0].box;

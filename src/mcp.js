@@ -1,12 +1,12 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'; import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod'; import fs from 'node:fs';
-import { SEVERITY } from './people.js'; import { testText } from './brief.js'; import { address, call, ensure, openPage } from './client.js';
+import { SEVERITY } from './people.js'; import { testText } from './brief.js'; import { VERSION } from './store.js'; import { address, call, ensure, openPage } from './client.js';
 
 // The same instructions, with tool names in place of terminal commands.
 const mcpWords = (t) => t.replace(/ \(--who (\w+)\)/g, ' (who: $1)').replace('with --circle:', 'with circle:').replace(/Next: userstumble look --who (\w+)/, 'Next: look, with who set to $1').replace('run "userstumble connect" again', 'call wait_for_job again').replace('Run the same command again', 'Call wait_for_job again');
 
 export async function startMcp() {
-  const server = new McpServer({ name: 'userstumble', version: '0.6.0' }, { instructions: 'Lets different kinds of people try the user\'s own app in a real browser and reports where they got stuck. Only test apps the user owns or may test. Begin with wait_for_job, which opens the owner\'s page and waits for them to press a button there. Use start_test only if they ask for one in chat.' });
+  const server = new McpServer({ name: 'userstumble', version: VERSION }, { instructions: 'Lets different kinds of people try the user\'s own app in a real browser and reports where they got stuck. Only test apps the user owns or may test. Begin with wait_for_job, which opens the owner\'s page and waits for them to press a button there. Use start_test only if they ask for one in chat.' });
   const who = z.string().describe('Which person, such as margaret');
   const text = (t) => ({ content: [{ type: 'text', text: t }] });
   const view = async (r) => ({ content: [{ type: 'text', text: r.text }, { type: 'image', data: (await fs.promises.readFile(r.shot)).toString('base64'), mimeType: 'image/jpeg' }] });

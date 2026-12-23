@@ -6,6 +6,19 @@ What changed in each version, newest first.
 - Middle number (v1.1.0): something new
 - Last number (v1.0.2): small fixes
 
+## v0.6.1 (23 December 2026)
+
+A big round of testing, and everything it turned up is fixed.
+
+- Links that open a new tab now work in a test. Before, nothing happened
+- If your app will not open, freezes or stops halfway, the page says so in plain words
+- Apps that move between localhost and 127.0.0.1, or use https on your own computer, can be tested
+- If UserStumble stops or is updated, the page notices, catches up and never leaves a test stuck
+- Updating swaps the running copy for the new one by itself
+- If your browser refuses to copy the fixes, they are shown so you can copy them yourself
+- Forgot your password? The reset link works straight away, even after wrong tries
+- Damaged saved files are put aside and no longer break the page
+
 ## v0.6.0 (23 December 2026)
 
 - New licence: free to use, read, change and share, but nobody can sell it or turn it into a competing product

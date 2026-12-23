@@ -38,12 +38,15 @@ export class Runs {
     this.known(L, who);
     if (!L.browser.isConnected()) { console.log(new Date().toISOString(), 'The browser closed unexpectedly. Starting it again.'); L.browser = (await launchBrowser()).browser; }
     const now = L.testers[who];
-    if (now) { if (now.browser !== L.browser) { await now.reopen(L.browser); now.moved = true; } return now; }
+    if (now) { if (now.browser !== L.browser) { await now.reopen(L.browser); now.moved = true;
+      // What they had typed on this page is gone, which is not their fault, so typing it again costs them nothing.
+      const r = L.run.testers[who]; let n = 0; while (r.steps[r.steps.length - 1 - n]?.url === now.screen.url && ['type', 'choose'].includes(r.steps[r.steps.length - 1 - n].action)) n++;
+      if (n) { r.patience += n; now.note('The browser was opened again, so anything typed on this page is gone. Type it again. It is not a problem with the app.'); } } return now; }
     const dir = path.join(RUNS, L.run.id);
     const t = new Tester({ browser: L.browser, who, person: L.who[who], url: L.run.url, allowed: [new URL(L.run.url).host], lookOnly: L.run.lookOnly,
       saveShot: async (w, n, buf) => { const f = `${w}-${String(n).padStart(3, '0')}.jpg`; await fs.promises.writeFile(path.join(dir, f), buf); return f; } });
-    try { const s = await t.open(); L.testers[who] = t; const r = L.run.testers[who]; r.status = 'testing'; r.firstShot = s.shot; this.collect(L, who); this.save(L); return t; }
-    catch (e) { await t.close(); throw e; }
+    try { const s = await t.open(); L.testers[who] = t; delete L.run.trouble; const r = L.run.testers[who]; r.status = 'testing'; r.firstShot = s.shot; this.collect(L, who); this.save(L); return t; }
+    catch (e) { await t.close(); if (/^Could not open/.test(e.message)) { L.run.trouble = e.message; this.save(L); } throw e; }
   }
   collect(L, who) {
     for (const f of L.testers[who].found.values()) { const old = L.run.found.find((x) => x.kind === f.kind && x.text === f.text); if (!old) L.run.found.push({ ...f, who: [who] }); else if (!old.who.includes(who)) old.who.push(who); }
@@ -102,7 +105,7 @@ export class Runs {
     L.run.summary = need(summary, 'The summary', 20, 500); if (good) L.run.good = need(good, 'What worked', 5, 300);
     await this.close(L, 'finished'); fs.writeFileSync(path.join(RUNS, L.run.id, 'report.md'), markdown(L.run)); return { text: 'The report is ready.', id: L.run.id, file: path.join(RUNS, L.run.id, 'report.md') };
   }
-  async close(L, status) { for (const t of Object.values(L.testers)) await t.close(); await L.browser.close().catch(() => {}); L.run.status = status; this.save(L); this.live.delete(L.run.id); if (this.latest === L.run.id) this.latest = null; }
+  async close(L, status) { await Promise.all(Object.values(L.testers).map((t) => t.close())); await Promise.race([L.browser.close().catch(() => {}), new Promise((k) => setTimeout(k, 5000))]); L.run.status = status; this.save(L); this.live.delete(L.run.id); if (this.latest === L.run.id) this.latest = null; }
   async stop({ run }) { const L = this.live.get(run); if (L) { await this.close(L, 'stopped'); this.stopped = true; } return {}; }
   async closeAll() { for (const L of [...this.live.values()]) await this.close(L, 'stopped'); }
 }

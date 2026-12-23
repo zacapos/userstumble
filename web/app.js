@@ -17,7 +17,9 @@ document.addEventListener('click', (e) => { if (!e.target.closest?.('.theme')) r
 const smooth = (f) => (document.startViewTransition && !document.hidden ? (() => { const t = document.startViewTransition(f); t.ready.catch(() => {}); return t.finished.catch(() => {}); })() : f());
 paintTheme();
 
-const get = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'Something went wrong.'); return r.json(); };
+// The program behind this page can be stopped or restarting. Say so plainly.
+const ring = async (u, o) => { try { return await fetch(u, o); } catch { throw new Error('UserStumble is not running. Ask your AI to run: userstumble open'); } };
+const get = async (u) => { const r = await ring(u); if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'Something went wrong.'); return r.json(); };
 let META, run = null, view = { id: null, part: null }, keys = {};
 const P = (id) => run?.who?.[id] || META.people[id] || { name: id, label: 'Someone', device: 'phone', viewport: { width: 390, height: 760 } };
 const sheet = document.querySelector('link[rel=stylesheet]').sheet, painted = {};
@@ -26,7 +28,10 @@ const paint = (who) => { for (const [id, p] of Object.entries(who || {})) if (/^
 const named = (id) => h('b', { className: `nm p-${id}` }, P(id).name);
 const say = (t) => { said.textContent = ''; setTimeout(() => (said.textContent = t), 30); };
 const go = (label, attrs = {}) => h(attrs.href ? 'a' : 'button', { className: 'go', ...attrs }, h('span', {}, label), arrow());
-const copyBtn = (label, text, done = 'Copied. Paste it into your AI') => h('button', { type: 'button', className: 'go', onclick: async (ev) => { const b = ev.currentTarget; try { await navigator.clipboard.writeText(text()); b.textContent = done; say(done); } catch { b.textContent = 'Could not copy'; } setTimeout(() => b.replaceChildren(h('span', {}, label)), 2600); } }, h('span', {}, label));
+// Some browsers refuse to copy. Then show the words, already selected, so they can copy them by hand.
+const copyText = async (t) => { try { await navigator.clipboard.writeText(t); return true; } catch { byHand(t); return false; } };
+function byHand(t) { const box = h('textarea', { rows: 9, readOnly: true, value: t }), d = h('dialog', { className: 'small-ask', 'aria-label': 'Copy this', onclose: () => d.remove() }, h('div', { className: 'form' }, h('h2', { className: 'large' }, 'Copy this'), h('label', { className: 'f' }, 'Your browser did not let us copy it. It is selected, so press copy on your keyboard.', box), h('p', { className: 'alt' }, h('button', { type: 'button', className: 't', onclick: () => d.close() }, 'Close')))); document.body.append(d); d.showModal(); box.focus(); box.select(); }
+const copyBtn = (label, text, done = 'Copied. Paste it into your AI') => h('button', { type: 'button', className: 'go', onclick: async (ev) => { const b = ev.currentTarget; if (!(await copyText(text()))) return; b.textContent = done; say(done); setTimeout(() => b.replaceChildren(h('span', {}, label)), 2600); } }, h('span', {}, label));
 const nice = (u) => u.replace(/^https?:\/\//, '').replace(/\/$/, '');
 const link = (part) => `#/test/${run.id}${part ? '/' + part : ''}`;
 const local = (u) => /^(https?:\/\/)?(localhost|127\.|\[::1\]|[^/:]+\.(test|localhost)([/:]|$))/i.test(u.trim());
@@ -34,7 +39,9 @@ const local = (u) => /^(https?:\/\/)?(localhost|127\.|\[::1\]|[^/:]+\.(test|loca
 // The owner's AI. It waits for this page, so pressing a button here is enough.
 let AI = null, pending = false, later = false, startErr = '';
 function paintAI() { aiBtn.hidden = !ME || ME.mustAgree; aiBtn.className = AI ? 'on' : ''; aiBtn.replaceChildren(h('i'), h('span', {}, AI ? AI.name : 'Connect your AI')); aiBtn.title = AI ? `${AI.name} is connected` : 'Connect your AI'; }
-const act = async (what, body) => { const x = await fetch(`/api/do/${what}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); const j = await x.json(); if (!x.ok) throw new Error(j.error); return j; };
+const act = async (what, body) => { const x = await ring(`/api/do/${what}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); const j = await x.json(); if (x.status === 401) loggedOut(); if (!x.ok) throw new Error(j.error); return j; };
+// Logged out somewhere else, such as in another tab.
+function loggedOut() { if (!ME) return; ME = null; run = null; for (const d of document.querySelectorAll('dialog[open]')) d.close(); route(); }
 
 // Start page: one question at a time.
 const form = { step: 0, url: '', goal: '', people: null, forms: false };
@@ -119,7 +126,7 @@ document.getElementById('help').addEventListener('click', report);
 // Accounts.
 let ME = null, SIGNED = false;
 async function session() { const r = await get('/api/session'); ME = r.user; SIGNED = r.signedUp; meBtn.hidden = !ME; AI = ME && !ME.mustAgree ? (await get('/api/agent').catch(() => ({}))).agent || null : null; paintAI(); }
-const post = async (what, body = {}) => { const r = await fetch(`/api/auth/${what}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }), j = await r.json(); if (!r.ok) throw new Error(j.error); };
+const post = async (what, body = {}) => { const r = await ring(`/api/auth/${what}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }), j = await r.json(); if (!r.ok) throw new Error(j.error); };
 async function doc(name) {
   const text = await (await fetch(`/legal/${name}`)).text(), body = h('div', { className: 'in', tabIndex: 0 }); let ul = null;
   for (const line of text.split('\n')) { const t = line.trim(); if (!t) { ul = null; continue; } if (t.startsWith('- ')) { if (!ul) body.append(ul = h('ul')); ul.append(h('li', {}, t.slice(2))); } else body.append(t.startsWith('## ') ? h('h3', {}, t.slice(3)) : t.startsWith('# ') ? h('h2', {}, t.slice(2)) : h('p', {}, t)); }
@@ -219,7 +226,7 @@ function nextStep() {
   const fix = run.problems.length + run.found.length > 0, id = run.id;
   if (run.next) return go('See the next test', { href: `#/test/${run.next}` });
   if (!fix && !shutOut().length) return go('Test something else', { href: '#/' });
-  const copy = async () => { try { await navigator.clipboard.writeText(handOver()); copied.add(id); say('Copied'); end(); } catch { say('Could not copy'); } };
+  const copy = async () => { const ok = await copyText(handOver()); copied.add(id); if (ok) say('Copied'); end(); };
   if (copied.has(id)) return h('div', { className: 'after' }, h('p', { className: 'state' }, 'Copied. Paste it into the assistant that has your app\u2019s code.'), h('p', { className: 'grey now' }, 'The next test starts here by itself when your app is ready'), h('button', { type: 'button', className: 't', onclick: copy }, 'Copy it again'));
   return go(fix ? 'Copy the fixes' : 'Copy the next step', { type: 'button', onclick: copy });
 }
@@ -246,11 +253,13 @@ function extra() {
     h('div', { className: 'nav' }, go('Back to the report', { href: link('end') }))));
 }
 function live() {
+  const stopBtn = () => h('button', { type: 'button', className: 't', onclick: async (e) => { const b = e.currentTarget; try { await act('stop', { run: run.id }); location.hash = '#/'; } catch (x) { b.replaceWith(h('p', { className: 'err', role: 'alert' }, x.message)); } } }, 'Stop this test');
   keys = {}; const by = run.people.filter((p) => run.testers[p].firstShot).sort((a, b) => (run.testers[b].steps.at(-1)?.at || 0) - (run.testers[a].steps.at(-1)?.at || 0)), who = by.find((p) => !run.testers[p].result) || by[0];
-  const wait = (t) => main.replaceChildren(h('div', { className: 'over' }, h('h1', { className: 'huge now' }, t), !AI && h('p', { className: 'lead' }, 'Your AI has gone quiet. ', h('a', { className: 't', href: '#/connect' }, 'Connect it again'), ' and it will carry on.')));
+  const wait = (t) => main.replaceChildren(h('div', { className: 'over' }, h('h1', { className: 'huge now' }, t), !AI && h('p', { className: 'lead' }, 'Your AI has gone quiet. ', h('a', { className: 't', href: '#/connect' }, 'Connect it again'), ' and it will carry on.'), h('div', { className: 'turn' }, stopBtn())));
+  if (!who && run.trouble) return main.replaceChildren(h('div', { className: 'over' }, h('h1', { className: 'huge' }, 'Your app did not open.'), h('p', { className: 'lead' }, run.trouble), h('div', { className: 'turn' }, stopBtn())));
   if (!who) return wait('Opening your app'); if (run.people.every((p) => run.testers[p].result)) return wait('Everyone has finished. Writing it up');
   const t = run.testers[who], s = t.steps.at(-1);
-  main.replaceChildren(spread(who, plate(s?.after || t.firstShot, who), h('p', { className: 'who now' }, named(who), ' is trying your app'), h('h1', { className: 'large' }, s ? s.thought : 'Having a first look.'), s && h('p', { className: 'did' }, didText(s)), !AI && h('p', { className: 'quiet-ai' }, 'Your AI has gone quiet. ', h('a', { className: 't', href: '#/connect' }, 'Connect it again'), ' and it will carry on.'), h('div', { className: 'turn' }, h('button', { type: 'button', className: 't', onclick: async () => { await act('stop', { run: run.id }); location.hash = '#/'; } }, 'Stop this test'))));
+  main.replaceChildren(spread(who, plate(s?.after || t.firstShot, who), h('p', { className: 'who now' }, named(who), ' is trying your app'), h('h1', { className: 'large' }, s ? s.thought : 'Having a first look.'), s && h('p', { className: 'did' }, didText(s)), !AI && h('p', { className: 'quiet-ai' }, 'Your AI has gone quiet. ', h('a', { className: 't', href: '#/connect' }, 'Connect it again'), ' and it will carry on.'), h('div', { className: 'turn' }, stopBtn())));
 }
 function draw() {
   document.title = `${nice(run.url)} - UserStumble`; newBtn.hidden = false; const [a, b] = (view.part || '').split('/');
@@ -276,9 +285,16 @@ addEventListener('hashchange', () => smooth(async () => { scrollTo({ top: 0, beh
 addEventListener('keydown', (e) => { if (e.target.matches('input') || document.querySelector('dialog[open]') || e.metaKey || e.altKey || e.ctrlKey) return; if (keys[e.key]) { e.preventDefault(); location.hash = keys[e.key]; } });
 newBtn.addEventListener('click', () => { pending = false; Object.assign(form, { step: 0, url: '', goal: '', people: null, forms: false, typed: false }); });
 let ears;
-function listen() { if (ears && ears.readyState !== 2) return; ears = new EventSource('/api/events'); ears.onmessage = async (e) => {
+function listen() { if (ears && ears.readyState !== 2) return; ears = new EventSource('/api/events');
+  // When the program stops, the AI is gone too. When it comes back, maybe as a newer version, catch up with it.
+  let lost = false; ears.onerror = () => { lost = true; if (AI) { AI = null; paintAI(); if (view.id && run?.status === 'running' && !document.querySelector('dialog[open]')) draw(); } };
+  ears.onopen = async () => {
+    const v = (await get('/api/ping').catch(() => ({}))).version; if (v && META && v !== META.version) return location.reload(); if (!lost) return; lost = false;
+    await session().catch(() => {}); if (!ME || document.querySelector('dialog[open]')) return; if (view.id) { run = await get(`/api/runs/${view.id}`).catch(() => run); draw(); } else if (main.querySelector('.how') && AI) route();
+  };
+  ears.onmessage = async (e) => {
   const o = JSON.parse(e.data), id = o.run;
   if ('agent' in o) { const was = !!AI; AI = o.agent; paintAI(); if (AI && pending) { try { await begin(); } catch (x) { startErr = x.message; location.hash = '#/'; } } else if (was !== !!AI && (location.hash === '#/connect' || main.querySelector('.how'))) connect(location.hash !== '#/connect'); else if (was !== !!AI && view.id && run && !document.querySelector('dialog[open]')) draw(); return; }
-  if (view.id === id && !document.querySelector('dialog[open]')) { run = await get(`/api/runs/${id}`); if (run.next && copied.delete(id)) location.hash = `#/test/${run.next}`; else draw(); }
+  if (view.id === id && !document.querySelector('dialog[open]')) { try { run = await get(`/api/runs/${id}`); } catch (x) { if (x.message === 'Log in first.') loggedOut(); return; } if (run.next && copied.delete(id)) location.hash = `#/test/${run.next}`; else draw(); }
 }; }
 route();

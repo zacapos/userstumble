@@ -43,10 +43,12 @@ export const auth = {
     wrong = []; const d = load(), token = newSession(d, u); save(d); return { token };
   },
   async reset(b) {
-    slowDown(); checkPassword(b.password); const pw = await hash(b.password), d = load();
-    const u = d.users.find((x) => x.reset && x.reset.id === sha(str(b.code)) && x.reset.until > Date.now());
+    // The link is far too long to guess, so wrong passwords never lock someone out of using it.
+    checkPassword(b.password); const code = sha(str(b.code)), live = (d) => d.users.find((x) => x.reset && x.reset.id === code && x.reset.until > Date.now());
+    if (!live(load())) { wrong.push(Date.now()); throw new Refused('That link has run out. Run userstumble reset-password again.'); }
+    const pw = await hash(b.password), d = load(), u = live(d);
     if (!u) { wrong.push(Date.now()); throw new Refused('That link has run out. Run userstumble reset-password again.'); }
-    u.password = pw; delete u.reset; d.sessions = d.sessions.filter((s) => s.user !== u.id); const token = newSession(d, u); save(d); return { token };
+    u.password = pw; delete u.reset; d.sessions = d.sessions.filter((s) => s.user !== u.id); const token = newSession(d, u); wrong = []; save(d); return { token };
   },
   async agree(b, me) { mustAgree(b.agree); const d = load(); d.users.find((u) => u.id === me.id).agreed = { version: LEGAL_VERSION, at: new Date().toISOString() }; save(d); },
   async logout(b, me, token) { const d = load(); d.sessions = d.sessions.filter((s) => s.id !== sha(token)); save(d); return { token: '' }; },

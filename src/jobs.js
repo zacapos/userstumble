@@ -1,7 +1,10 @@
 // Lets the page hand tests to the owner's own AI agent. The agent runs "connect", which waits here until the owner presses a button.
 // UserStumble never starts an agent or sees its login. It only answers a command the agent chose to run.
-import { LOCAL, appUrl, loadRun, saveRun } from './store.js'; import { everyone } from './people.js'; import { testText } from './brief.js';
+import { LOCAL, appUrl, checkMayTest, loadRun, saveRun } from './store.js'; import { everyone } from './people.js'; import { testText } from './brief.js';
 const QUIET = Number(process.env.USERSTUMBLE_QUIET_MS) || 60 * 60e3;
+
+// Is anything there at all? Any answer will do, even an error page or a home-made certificate, because the browser looks properly next.
+const answers = (u) => fetch(u, { redirect: 'manual', signal: AbortSignal.timeout(20000) }).then((r) => { r.body?.cancel().catch(() => {}); }).catch((e) => { if (!/CERT|SSL|TLS|SELF_SIGNED|SIGNATURE/.test(e.cause?.code || '')) throw new Error(`Nothing answered at ${u.href}. Check the app is running, then try again.`); });
 
 export class Jobs {
   constructor(runs, address, emit) { Object.assign(this, { runs, address, emit, queue: [], agent: null, waiter: null, active: Date.now() }); }
@@ -30,7 +33,7 @@ export class Jobs {
   }
 
   // From the page.
-  async test(b) { if (!this.status) throw new Error('No AI is connected yet.'); this.queue = []; const r = await this.runs.start(b); this.give(r); return { id: r.id }; }
+  async test(b) { if (!this.status) throw new Error('No AI is connected yet.'); const u = appUrl(b.url); checkMayTest(u); await answers(u); this.queue = []; const r = await this.runs.start(b); this.give(r); return { id: r.id }; }
   async stop(b) { this.queue = this.queue.filter((j) => j.id !== b.run); return this.runs.stop(b); }
 
   // From whichever assistant has the code: the app is running on this computer, so send the same people back in.
@@ -38,7 +41,7 @@ export class Jobs {
     const old = loadRun(test); if (!old) throw new Error('That test is not on this computer. Check the --test value.');
     const u = appUrl(url); if (!LOCAL.test(u.hostname)) throw new Error('The app has to be running on this computer, with an address like http://localhost:3000');
     if (this.runs.live.size) throw new Error('Another test is running. Wait for it to finish, then run this again.');
-    await fetch(u, { signal: AbortSignal.timeout(20000) }).catch(() => { throw new Error(`Nothing answered at ${u.href}. Check the app is running, then try again.`); });
+    await answers(u);
     const all = everyone(), r = await this.runs.start({ url: u.href, goal: old.goal, people: old.people.filter((p) => Object.hasOwn(all, p)) });
     const live = this.runs.live.get(r.id).run; live.copyOf = old.copyOf || old.url; saveRun(live); old.next = r.id; saveRun(old); this.runs.emit(old.id);
     this.queue = []; if (this.status) this.give(r);
