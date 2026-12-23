@@ -10,6 +10,6 @@ test('being blocked from saving or from opening the page says what to do', () =>
   assert.equal(a.code, 1); assert.match(a.said, /could not save.*Ask the owner to allow/s);
 });
 test('the setup message works on new versions of npm, which refuse links unless told', () => {
-  const s = fs.readFileSync(path.join(import.meta.dirname, '../README.md'), 'utf8'); assert.match(s, /npm install -g --allow-remote=root https:\/\/github\.com\/zacapos\/userstumble\/releases\/latest\/download\/userstumble\.tgz\n/); assert.ok(!/npm install -g (?!--allow-remote=root)/.test(s));
+  const s = fs.readFileSync(path.join(import.meta.dirname, '../README.md'), 'utf8'); assert.match(s, /npm install -g --allow-remote=root https:\/\/github\.com\/zacapos\/userstumble\/releases\/latest\/download\/userstumble\.tgz\r?\n/); assert.ok(!/npm install -g (?!--allow-remote=root)/.test(s));
 });
 test('the command is allowed to run', { skip: process.platform === 'win32' }, () => { assert.ok(fs.statSync(BIN).mode & 0o100); });
