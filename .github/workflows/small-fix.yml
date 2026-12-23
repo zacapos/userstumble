@@ -30,5 +30,6 @@ jobs:
           title=$(git log -1 --format=%s "$SHA" | cut -c1-72)
           git config user.name zacapos; git config user.email 287549215+zacapos@users.noreply.github.com
           git merge -q --squash "$SHA"
-          node scripts/bump.js; git add -A; git commit -qm "$title"; git push -q origin main
+          if git diff --cached --name-only | grep -qE '^(bin|src|web)/'; then node scripts/bump.js; fi # only a change people get needs a new version
+          git add -A; git commit -qm "$title"; git push -q origin main
           git push -q origin --delete "$BRANCH"; gh workflow run watch.yml
