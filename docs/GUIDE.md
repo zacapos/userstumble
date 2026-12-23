@@ -49,6 +49,7 @@ Quote text safely: put it in single quotes if it contains `$` or backticks.
 - Never enter real payment details or anyone's real private information.
 
 ## If something goes wrong
+- UserStumble opens a browser and a page on this computer. If your commands run in a sandbox that blocks that, ask the user to allow them.
 - "Look again" means the screen changed. Run `look` and carry on.
 - `userstumble stop` then `userstumble open` restarts the page. Tests are kept.
 - No terminal? Use the MCP server: `userstumble mcp`. Begin with wait_for_job. The other tools are app_ready, start_test, look, act, finish_person, save_problem and write_report.

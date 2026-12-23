@@ -6,6 +6,15 @@ What changed in each version, newest first.
 - Middle number (v1.1.0): something new
 - Last number (v1.0.2): small fixes
 
+## v1.0.0 (23 December 2026)
+
+First public version.
+
+- Six AI people, or your own, try your app in a real browser
+- Up to three of the biggest problems, circled on the real screen, in a short report
+- Copy the fixes to your own assistant, then the same people try again on your computer
+- Easier setup: it works with the newest npm, no longer needs Git, and says what to do if Node, a browser or a permission is missing
+
 ## v0.6.1 (23 December 2026)
 
 A big round of testing, and fixes for what it turned up.

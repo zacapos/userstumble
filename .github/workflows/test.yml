@@ -20,3 +20,25 @@ jobs:
       - run: userstumble doctor
       - run: npm test
         env: { LONG: 1 }
+  # A first-time user on a clean computer, with the newest npm.
+  setup:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    defaults:
+      run: { shell: bash }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: latest }
+      - run: npm install -g npm@latest && npm --version
+      - name: Install this copy
+        if: github.event.repository.private
+        run: npm pack --silent && mkdir ../new && cd ../new && npm install -g ../userstumble/userstumble-*.tgz
+      - name: Install with the exact command from the README
+        if: ${{ !github.event.repository.private }}
+        run: CMD=$(grep -oE 'npm install -g --allow-remote=root https://\S+' README.md | head -1) && mkdir ../new && cd ../new && echo "$CMD" && $CMD
+      - run: cd ../new && userstumble --version && userstumble doctor && userstumble connect --agent "Setup check" --wait 5 | tee said.txt && grep -q "The page: http://localhost" said.txt && grep -q "Nothing to do yet" said.txt && userstumble stop

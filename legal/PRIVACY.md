@@ -23,7 +23,7 @@ It is saved in a folder called .userstumble in your home folder. We cannot see i
 - Your AI agent reads the text and pictures of the app being tested. The company behind that AI receives them and handles them under its own privacy policy, possibly in another country.
 - If you copy the fixes, the text goes to whichever AI assistant you paste it into.
 - The app you test is opened in a real browser, so it sees a visit from your internet address, plus anything typed into it.
-- GitHub handles information about people who download or contribute to the project, under its own policy.
+- GitHub hosts the project and our website. It handles information about visitors and people who download UserStumble, such as internet addresses, under its own policy. Our website has no ads, tracking or analytics. It only remembers light or dark in your browser.
 
 Please do not test pages that show real people's private information. Use a test copy with made-up details.
 

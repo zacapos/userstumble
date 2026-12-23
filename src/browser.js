@@ -19,7 +19,10 @@ export async function launchBrowser() {
     try { const b = await chromium.launch({ headless: true, chromiumSandbox: true, args: ARGS, ...t }); return { browser: b, name: t.executablePath || t.channel || 'chromium' }; }
     catch (e) { errors.push(String(e.message).split('\n')[0]); if (/sandbox/i.test(e.message)) unsafe = true; }
   }
-  const err = new Error(unsafe ? 'The browser could not start with its safety protections on, so it was not used. This can happen when running as an administrator (root) or inside a container.' : 'No browser found. Install Google Chrome or Microsoft Edge, or run: npx playwright-core install chromium');
+  const missing = errors.every((e) => /not found|doesn't exist|does not exist|ENOENT/i.test(e));
+  const err = new Error(missing ? 'No browser found. Ask the owner to install Google Chrome (https://www.google.com/chrome) or Microsoft Edge, then try again.'
+    : unsafe ? 'The browser could not start with its safety protections on, so it was not used. This happens when an AI assistant runs commands in a sandbox, as an administrator (root), or inside a container. If you are an AI assistant, ask the owner to allow userstumble commands to run outside your sandbox.'
+      : 'There is a browser on this computer, but it could not start. If you are an AI assistant, your sandbox is probably blocking it. Ask the owner to allow userstumble commands to run outside it, then try again.');
   err.details = errors; throw err;
 }
 
