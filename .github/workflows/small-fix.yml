@@ -32,4 +32,4 @@ jobs:
           git merge -q --squash "$SHA"
           if git diff --cached --name-only | grep -qE '^(bin|src|web)/'; then node scripts/bump.js; fi # only a change people get needs a new version
           git add -A; git commit -qm "$title"; git push -q origin main
-          git push -q origin --delete "$BRANCH"; gh workflow run watch.yml
+          git push -q origin --delete "$BRANCH"; gh workflow run release.yml

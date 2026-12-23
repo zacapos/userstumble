@@ -3,9 +3,9 @@ name: Alert
 # which wakes the assistant that looks after this project. One alert per problem.
 on:
   workflow_run:
-    workflows: [Watch, Tests]
+    workflows: [Watch, Tests, Small fix]
     types: [completed]
-    branches: [main]
+    branches: [main, "claude/fix-*"]
   workflow_dispatch: # a practice alert
 permissions: { contents: write, actions: write }
 concurrency: alert
@@ -31,8 +31,13 @@ jobs:
       - if: github.event_name == 'workflow_run'
         run: |
           failed=$(gh run view "$ID" --json jobs -q '[.jobs[] | select(.conclusion == "failure" or .conclusion == "timed_out")] | length')
+          failed=$(gh run view "$ID" --json jobs -q '[.jobs[] | select(.conclusion == "failure" or .conclusion == "timed_out")] | length')
           if [ "$TRY" = 1 ]; then echo "First failure, trying again."; gh run rerun "$ID" --failed; exit 0; fi
-          if [ "$failed" = 0 ]; then echo "Nothing failed, GitHub had no free computer."; exit 0; fi
+          if [ "$failed" = 0 ]; then # nothing really failed, GitHub had no free computer
+            if [ "$TRY" -lt 5 ]; then echo "No free computer, trying again."; gh run rerun "$ID" --failed; fi; exit 0
+          fi
+          if [ "$NAME" = "Small fix" ]; then echo "The fix did not pass, so it stays out."; exit 0; fi
+          if [ "$TRY" = 1 ]; then echo "First failure, trying again."; gh run rerun "$ID" --failed; exit 0; fi
           last=$(gh run list -w "$NAME" -b main -s completed -L 20 --json databaseId,conclusion -q "[.[] | select(.databaseId < $ID and .conclusion != \"cancelled\")][0].conclusion")
           if [ "$last" = failure ]; then echo "Already known, no second alert."; exit 0; fi
           bash scripts/raise-alert.sh "$NAME" "$ID"

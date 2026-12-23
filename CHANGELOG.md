@@ -6,6 +6,12 @@ What changed in each version, newest first.
 - Middle number (v1.1.0): something new
 - Last number (v1.0.2): small fixes
 
+## v1.0.1 (23 December 2026)
+
+- Setup now installs the newest finished version, after every test has passed
+- We can see how many times UserStumble is downloaded, but not by whom
+- The website counts visits, without cookies. The privacy policy explains it, so you will be asked to agree again
+
 ## v1.0.0 (23 December 2026)
 
 First public version.

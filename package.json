@@ -1,6 +1,6 @@
 {
   "name": "userstumble",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "AI people with different habits try your app and show you where they got stuck. Works with any AI agent, no API key.",
   "type": "module",

@@ -1,6 +1,6 @@
 # Terms
 
-Version 3. Last updated 23 December 2026.
+Version 4. Last updated 23 December 2026.
 
 These terms are an agreement between you and the people who run the UserStumble project ("we", "us"). They cover your use of the UserStumble software. You must agree to them to make an account. If you do not agree, please do not use it.
 

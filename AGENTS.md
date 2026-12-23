@@ -20,5 +20,5 @@
 
 **Releasing a version:** only when the owner asks.
 1. Add a plain-words entry to `CHANGELOG.md`.
-2. Run `npm test`, then `npm version patch` for small fixes, `minor` for something new, or `major` for a big change. This also makes the commit and tag.
-3. `git push --follow-tags`, then make a GitHub release with the same words.
+2. Run `npm test`, then `npm version patch --no-git-tag-version` for small fixes, `minor` for something new, or `major` for a big change. Change the version in the README badge too.
+3. Commit and push. Once every test passes, GitHub makes the release by itself (`release.yml`).

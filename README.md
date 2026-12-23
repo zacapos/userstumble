@@ -9,7 +9,7 @@
 Free to use. It runs on your computer and uses the AI assistant you already have.
 
 [![Tests](https://github.com/zacapos/userstumble/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/zacapos/userstumble/actions/workflows/test.yml)
-[![Version](https://img.shields.io/badge/version-1.0.0-black)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.0.1-black)](CHANGELOG.md)
 [![Node](https://img.shields.io/badge/node-20%2B-black)](https://nodejs.org)
 [![Licence](https://img.shields.io/badge/licence-PolyForm%20Shield-black)](LICENSE.md)
 
@@ -34,7 +34,7 @@ Set up UserStumble for me: https://github.com/zacapos/userstumble
 1. Check I have Node 20 or newer, and Chrome or Edge. If one is missing,
    help me install it one simple step at a time. If you still cannot find
    it after that, ask me to restart you.
-2. Run: npm install -g --allow-remote=root https://github.com/zacapos/userstumble/archive/refs/heads/main.tar.gz
+2. Run: npm install -g --allow-remote=root https://github.com/zacapos/userstumble/releases/latest/download/userstumble.tgz
    If it says permission denied, do not use sudo. Help me fix the npm folder.
 3. Run: userstumble doctor
    If something is blocked, ask me to allow it.

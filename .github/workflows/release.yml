@@ -1,0 +1,23 @@
+name: Release
+# A new version goes out by itself once every test has passed on the main copy.
+on:
+  workflow_run:
+    workflows: [Tests]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: release
+jobs:
+  release:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.event.workflow_run.head_sha || 'main' }}" }
+      - run: bash scripts/release.sh
+        env: { GH_TOKEN: "${{ github.token }}" }
