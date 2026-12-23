@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Set it up: UserStumble</title>
+<meta name="description" content="Paste one message into your AI assistant to set up UserStumble."><meta property="og:title" content="Set it up: UserStumble"><meta property="og:description" content="Paste one message into your AI assistant to set up UserStumble."><meta property="og:url" content="https://zacapos.github.io/userstumble/setup.html"><meta property="og:image" content="https://zacapos.github.io/userstumble/img/top-dark.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="icon" href="logo.png" type="image/png"><link rel="stylesheet" href="site.css"><script src="theme.js"></script></head>
+<body><a class="skip" href="#main">Skip to the page</a>
+<header><div><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M20.500 4.200C12 2.400 3.900 7.900 3.500 16.200c-.4 8.100 6.200 12.700 13.400 12.100 7.500-.5 11.900-6.700 10.800-13.400C26.600 7.900 19.100 4.400 11 6.900" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round"/><circle cx="15.700" cy="16.400" r="3.400" fill="currentColor"/></svg><span>UserStumble</span></a><nav aria-label="Main"><a href="setup.html" aria-current="page">Set it up</a><a href="changelog.html">What’s new</a><a class="star " href="https://github.com/zacapos/userstumble" aria-label="Star on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m8 1.300 2.050 4.200 4.600.65-3.330 3.250.8 4.600L8 11.800 3.880 14l.8-4.600L1.350 6.150l4.600-.65z" fill="none" stroke="currentColor" stroke-width="1.300" stroke-linejoin="round"/></svg><span>Star on GitHub</span></a><button class="theme" aria-label="Switch between light and dark"><i></i></button></nav></div></header>
+<main id="main" class="doc">
+<h1>Set it up</h1>
+<p>You need <a href="https://nodejs.org">Node 20 or newer</a>, Chrome or Edge, and an AI assistant that can run commands on your computer, like Claude Code, Codex or Cursor.</p>
+<h2>Paste this into your assistant</h2>
+<div class="copy"><pre id="prompt" tabindex="0">Set up UserStumble for me: https://github.com/zacapos/userstumble
+
+1. Check I have Node 20 or newer, and Chrome or Edge. If one is missing,
+   help me install it one simple step at a time. If you still cannot find
+   it after that, ask me to restart you.
+2. Run: npm install -g --allow-remote=root https://github.com/zacapos/userstumble/archive/refs/heads/main.tar.gz
+   If it says permission denied, do not use sudo. Help me fix the npm folder.
+3. Run: userstumble doctor
+   If something is blocked, ask me to allow it.
+4. Run: userstumble connect
+   This opens a page in my browser. If it does not, give me the link.
+   I will make my own account there and agree to the terms myself.
+5. The command waits until I start a test on the page, then prints it.
+   Follow what it prints, then run the command again. Keep going until it
+   tells you to stop.
+
+When a test ends, just tell me it is finished. I read the results on the page.</pre><button class="go" id="copy">Copy</button></div>
+<p>To update later, ask your assistant to run step 2 again.</p>
+<h2>Good to know</h2>
+<ul>
+<li>Only test apps you own or have permission to test.</li>
+<li>Tests use your AI assistant, so they count towards its usage limits.</li>
+<li>Your account and results are saved on your computer. Your AI assistant sees the pages it tests.</li>
+<li>The people are AI and can be wrong. Try your app with real people too.</li>
+</ul>
+</main>
+<footer><div><p>Built by <a href="https://zacapostolopoulos.com">Zac Apostolopoulos</a></p><nav aria-label="More"><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="licence.html">Licence</a><a href="security.html">Security</a><a href="mailto:tryuserstumble@gmail.com">Contact</a></nav></div></footer>
+<script src="site.js"></script></body></html>

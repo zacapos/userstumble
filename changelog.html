@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>What’s new: UserStumble</title>
+<meta name="description" content="Every version of UserStumble and what changed."><meta property="og:title" content="What’s new: UserStumble"><meta property="og:description" content="Every version of UserStumble and what changed."><meta property="og:url" content="https://zacapos.github.io/userstumble/changelog.html"><meta property="og:image" content="https://zacapos.github.io/userstumble/img/top-dark.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="icon" href="logo.png" type="image/png"><link rel="stylesheet" href="site.css"><script src="theme.js"></script></head>
+<body><a class="skip" href="#main">Skip to the page</a>
+<header><div><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M20.500 4.200C12 2.400 3.900 7.900 3.500 16.200c-.4 8.100 6.200 12.700 13.400 12.100 7.500-.5 11.900-6.700 10.800-13.400C26.600 7.900 19.100 4.400 11 6.900" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round"/><circle cx="15.700" cy="16.400" r="3.400" fill="currentColor"/></svg><span>UserStumble</span></a><nav aria-label="Main"><a href="setup.html">Set it up</a><a href="changelog.html" aria-current="page">What’s new</a><a class="star " href="https://github.com/zacapos/userstumble" aria-label="Star on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m8 1.300 2.050 4.200 4.600.65-3.330 3.250.8 4.600L8 11.800 3.880 14l.8-4.600L1.350 6.150l4.600-.65z" fill="none" stroke="currentColor" stroke-width="1.300" stroke-linejoin="round"/></svg><span>Star on GitHub</span></a><button class="theme" aria-label="Switch between light and dark"><i></i></button></nav></div></header>
+<main id="main" class="doc">
+<h1 id="changelog">What’s new</h1>
+<p>What changed in each version, newest first.</p>
+<ul>
+<li>First number (v2.0.0): a big change to how it works</li>
+<li>Middle number (v1.1.0): something new</li>
+<li>Last number (v1.0.2): small fixes</li>
+</ul>
+<h2 id="v100-23-december-2026">v1.0.0 (23 December 2026)</h2>
+<p>First public version.</p>
+<ul>
+<li>Six AI people, or your own, try your app in a real browser</li>
+<li>Up to three of the biggest problems, circled on the real screen, in a short report</li>
+<li>Copy the fixes to your own assistant, then the same people try again on your computer</li>
+<li>Easier setup: it works with the newest npm, no longer needs Git, and says what to do if Node, a browser or a permission is missing</li>
+</ul>
+<h2 id="v061-23-december-2026">v0.6.1 (23 December 2026)</h2>
+<p>A big round of testing, and fixes for what it turned up.</p>
+<ul>
+<li>Links that open a new tab now work in a test. Before, nothing happened</li>
+<li>If your app will not open, sends people to another website, freezes or stops halfway, the page says so in plain words</li>
+<li>Apps that move between localhost and 127.0.0.1, or use https on your own computer, can be tested</li>
+<li>If UserStumble stops or is updated, the page notices, catches up and never leaves a test stuck</li>
+<li>Updating swaps the running copy for the new one by itself</li>
+<li>If your browser refuses to copy the fixes, they are shown so you can copy them yourself</li>
+<li>Forgot your password? The reset link works straight away, even after wrong tries</li>
+<li>Damaged saved files are put aside and no longer break the page</li>
+</ul>
+<h2 id="v060-23-december-2026">v0.6.0 (23 December 2026)</h2>
+<ul>
+<li>New licence: free to use, read, change and share, but nobody can sell it or turn it into a competing product</li>
+<li>Clearer terms: what you do with UserStumble is your responsibility</li>
+<li>Before a live app is tested, you confirm once that you own it or have permission. An AI cannot confirm it for you</li>
+<li>Security: the test browser now runs with its own protections on, a live site being tested cannot reach your home network, passwords typed in a test are never saved, and a bad web address can no longer stop UserStumble</li>
+</ul>
+<h2 id="v050-23-december-2026">v0.5.0 (23 December 2026)</h2>
+<ul>
+<li>One main button on every results screen</li>
+<li>Problems and fixes stay in UserStumble. &quot;Copy the fixes&quot; gives you one thing to paste into the assistant that has your app's code. This replaces &quot;Fix it for me&quot;</li>
+<li>After the fixes, the same people test your app on your computer by themselves. Robot checks can use their own test keys there, so they no longer end the test</li>
+<li>Ideas for what people should try, read from the buttons on your app</li>
+<li>&quot;Your apps&quot; on the account page, with every test you have run on each one</li>
+<li>Report a problem by email from the Help button</li>
+<li>New logo in the browser tab</li>
+</ul>
+<h2 id="v040-23-december-2026">v0.4.0 (23 December 2026)</h2>
+<ul>
+<li>Connecting your AI is now the first step after you sign up, in three short steps</li>
+<li>A short report on one page at the end of every test, which you can copy</li>
+<li>Robot checks (&quot;verify you are human&quot;) are spotted and explained, not counted as someone giving up. The page gives you the words to ask your AI for a copy of your app they can test</li>
+<li>&quot;Help&quot; at the top of the page: say what went wrong in your own words</li>
+<li>Pictures now show boxes from other sites, like robot checks and payment forms, at the right size</li>
+</ul>
+<h2 id="v030-23-december-2026">v0.3.0 (23 December 2026)</h2>
+<ul>
+<li>New name: UserStumble. It was called Fake Users, and the command is now <code>userstumble</code></li>
+<li>The page no longer closes itself after 2 quiet hours</li>
+<li>Your AI can wait in the background for up to 12 hours</li>
+<li>&quot;Report a problem&quot; link on the account page</li>
+</ul>
+<h2 id="v020-23-december-2026">v0.2.0 (23 December 2026)</h2>
+<ul>
+<li>Connect your AI once, then press Start on the page. No more copying a message for every test</li>
+<li>&quot;Fix it for me&quot;: your AI fixes a problem in the folder you choose</li>
+<li>Three new people: Leo, Mei and Ruth</li>
+<li>Make your own person to match who your app is for</li>
+<li>Stop a test, and carry on if your AI drops out</li>
+<li>Updated terms and privacy policy</li>
+</ul>
+<h2 id="v010-23-december-2026">v0.1.0 (23 December 2026)</h2>
+<p>First private version.</p>
+<ul>
+<li>Margaret, Sam and Grace try your app in a real browser</li>
+<li>The 3 biggest problems, each with a circled picture and a fix to copy</li>
+<li>Live view, past tests, light and dark</li>
+<li>Accounts, terms and privacy policy</li>
+<li>Works from the terminal or over MCP</li>
+</ul>
+</main>
+<footer><div><p>Built by <a href="https://zacapostolopoulos.com">Zac Apostolopoulos</a></p><nav aria-label="More"><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="licence.html">Licence</a><a href="security.html">Security</a><a href="mailto:tryuserstumble@gmail.com">Contact</a></nav></div></footer>
+<script src="site.js"></script></body></html>
