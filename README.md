@@ -49,7 +49,7 @@ When a test ends, just tell me it is finished. I read the results on the page.
 | 1. Pick who tries it | 2. Watch them try |
 | :--- | :--- |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/1-pick-dark.jpg"><img alt="Pick from six people, or make your own" src="docs/images/1-pick-light.jpg"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/2-watch-dark.jpg"><img alt="Margaret trying a plant app and wondering what a workspace is" src="docs/images/2-watch-light.jpg"></picture> |
-| **3. See what stopped them** | **4. Copy the fixes** |
+| **3. See what stopped them** | **4. Read the report, then copy the fixes** |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/3-fix-dark.jpg"><img alt="The button that stopped Margaret, circled on the real screen" src="docs/images/3-fix-light.jpg"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/4-report-dark.jpg"><img alt="The short report, with who got there and what to fix" src="docs/images/4-report-light.jpg"></picture> |
 
 ## Good to know
@@ -61,13 +61,11 @@ When a test ends, just tell me it is finished. I read the results on the page.
 
 ## More
 
-| | |
-| :--- | :--- |
-| [What's new](CHANGELOG.md) | Every version and what changed |
-| [Guide for AI assistants](docs/GUIDE.md) | Every command, and how to play the people |
-| [Security](SECURITY.md) | How it is set up, and how to report a problem |
-| [Terms](legal/TERMS.md) and [privacy](legal/PRIVACY.md) | What you agree to, and what is saved where |
-| [Licence](LICENSE.md) and [notices](docs/NOTICES.md) | What you may do with it, and the work of others it uses |
+- [What's new](CHANGELOG.md): every version and what changed
+- [Guide for AI assistants](docs/GUIDE.md): every command, and how to play the people
+- [Security](SECURITY.md): how it is set up, and how to report a problem
+- [Terms](legal/TERMS.md) and [privacy](legal/PRIVACY.md): what you agree to, and what is saved where
+- [Licence](LICENSE.md) and [notices](docs/NOTICES.md): what you may do with it, and the work of others it uses
 
 ## Built by
 
