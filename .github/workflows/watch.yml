@@ -1,0 +1,36 @@
+name: Watch
+# Every six hours: is the website up, and can a new person still install UserStumble?
+# If either fails, GitHub emails the owner.
+on:
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  website:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/check-site.sh
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    defaults:
+      run: { shell: bash }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: latest }
+      - run: npm install -g npm@latest
+      - name: Install with the exact command from the README
+        run: |
+          CMD=$(grep -oE 'npm install -g --allow-remote=root https://\S+' README.md | head -1)
+          echo "$CMD"; mkdir ../new; cd ../new; $CMD
+          userstumble --version
+          userstumble doctor
