@@ -1,0 +1,43 @@
+{
+  "name": "userstumble",
+  "version": "0.6.0",
+  "private": true,
+  "description": "AI people with different habits try your app and show you where they got stuck. Works with any AI agent, no API key.",
+  "type": "module",
+  "bin": {
+    "userstumble": "bin/userstumble.js"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "bin",
+    "src",
+    "web",
+    "legal",
+    "skill",
+    "docs/GUIDE.md",
+    "docs/NOTICES.md",
+    "AGENTS.md",
+    "CHANGELOG.md",
+    "README.md",
+    "LICENSE.md"
+  ],
+  "license": "SEE LICENSE IN LICENSE.md",
+  "author": "Zac Apostolopoulos (https://zacapostolopoulos.com)",
+  "bugs": {
+    "email": "tryuserstumble@gmail.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zacapos/userstumble.git"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.0",
+    "playwright-core": "^1.66.1",
+    "zod": "^4.6.7"
+  }
+}

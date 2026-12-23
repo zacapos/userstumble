@@ -1,0 +1,58 @@
+# Changelog
+
+What changed in each version, newest first.
+
+- First number (v2.0.0): a big change to how it works
+- Middle number (v1.1.0): something new
+- Last number (v1.0.2): small fixes
+
+## v0.6.0 (23 December 2026)
+
+- New licence: free to use, read, change and share, but nobody can sell it or turn it into a competing product
+- Clearer terms: what you do with UserStumble is your responsibility
+- Before a live app is tested, you confirm once that you own it or have permission. An AI cannot confirm it for you
+- Security: the test browser now runs with its own protections on, a live site being tested cannot reach your home network, passwords typed in a test are never saved, and a bad web address can no longer stop UserStumble
+
+## v0.5.0 (23 December 2026)
+
+- One main button on every results screen
+- Problems and fixes stay in UserStumble. "Copy the fixes" gives you one thing to paste into the assistant that has your app's code. This replaces "Fix it for me"
+- After the fixes, the same people test your app on your computer by themselves. Robot checks can use their own test keys there, so they no longer end the test
+- Ideas for what people should try, read from the buttons on your app
+- "Your apps" on the account page, with every test you have run on each one
+- Report a problem by email from the Help button
+- New logo in the browser tab
+
+## v0.4.0 (23 December 2026)
+
+- Connecting your AI is now the first step after you sign up, in three short steps
+- A short report on one page at the end of every test, which you can copy
+- Robot checks ("verify you are human") are spotted and explained, not counted as someone giving up. The page gives you the words to ask your AI for a copy of your app they can test
+- "Help" at the top of the page: say what went wrong in your own words
+- Pictures now show boxes from other sites, like robot checks and payment forms, at the right size
+
+## v0.3.0 (23 December 2026)
+
+- New name: UserStumble. It was called Fake Users, and the command is now `userstumble`
+- The page no longer closes itself after 2 quiet hours
+- Your AI can wait in the background for up to 12 hours
+- "Report a problem" link on the account page
+
+## v0.2.0 (23 December 2026)
+
+- Connect your AI once, then press Start on the page. No more copying a message for every test
+- "Fix it for me": your AI fixes a problem in the folder you choose
+- Three new people: Leo, Mei and Ruth
+- Make your own person to match who your app is for
+- Stop a test, and carry on if your AI drops out
+- Updated terms and privacy policy
+
+## v0.1.0 (23 December 2026)
+
+First private version.
+
+- Margaret, Sam and Grace try your app in a real browser
+- The 3 biggest problems, each with a circled picture and a fix to copy
+- Live view, past tests, light and dark
+- Accounts, terms and privacy policy
+- Works from the terminal or over MCP

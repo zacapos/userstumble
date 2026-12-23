@@ -1,0 +1,23 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
+import { post, num, go, base, S, cookie } from './helpers.js';
+test('a full test, start to report', async () => {
+  const run = await post('start', { url: base, goal: 'Make an account', people: ['margaret', 'sam'] }); assert.equal(run.lookOnly, false);
+  let v = await post('look', { who: 'margaret' });
+  assert.match(v.text, /Grow with Plantly/); assert.doesNotMatch(v.text, /Secret text/); assert.doesNotMatch(v.text, /Bottom words/); assert.match(v.text, /more below/); assert.ok(fs.statSync(v.shot).size > 2000);
+  assert.match((await go('margaret', 'tap', num(v.text, 'Other site'))).text, /another website/);
+  v = await go('margaret', 'tap', num((await post('look', { who: 'margaret' })).text, 'Deploy workspace')); assert.match(v.text, /Page: Sign up/);
+  await assert.rejects(go('margaret', 'type', num(v.text, 'Card'), 'hello'), /payment details/); await assert.rejects(go('margaret', 'tap', 99), /no \[99\]/);
+  v = await go('margaret', 'type', num(v.text, 'Email'), 'margaret@example.com'); assert.match(v.text, /margaret@example.com/);
+  v = await go('margaret', 'type', num(v.text, 'Password'), 'Teapot'); assert.doesNotMatch(v.text, /Teapot/);
+  v = await go('margaret', 'choose', num(v.text, 'Plan'), 'Paid'); assert.match(v.text, /= "Paid"/);
+  v = await go('margaret', 'tap', num(v.text, 'Create account')); assert.match(v.text, /Invalid input/);
+  v = await go('margaret', 'tap', num(v.text, 'Create account')); assert.match(v.text, /Welcome!/);
+  await post('finish', { who: 'margaret', result: 'done', thought: 'Well, that was a palaver.' });
+  await post('look', { who: 'sam' });
+  await assert.rejects(post('report', { summary: 'Too early to write this report.' }), /Still testing: Sam/); await post('finish', { who: 'sam', result: 'gave-up', thought: 'Nah, I am out.' });
+  const p = { who: 'margaret', step: 2, severity: 'stops', title: 'The sign up link has a strange name', story: 'I wanted to sign up but the only link said Deploy workspace. I have no idea what that is.', fix: 'Rename the link on the home page from "Deploy workspace" to "Sign up".' };
+  await assert.rejects(post('problem', { ...p, step: 40 }), /really happened/); await assert.rejects(post('problem', { ...p, circle: 'not on there' }), /was not on the screen/); p.circle = 'deploy work'; for (let i = 0; i < 3; i++) await post('problem', p); await assert.rejects(post('problem', p), /top 3/);
+  const rep = await post('report', { summary: 'Margaret got there but the first link confused her. Sam left.' }); assert.match(fs.readFileSync(rep.file, 'utf8'), /Rename the link/);
+  const saved = await (await fetch(`http://127.0.0.1:${S.port}/api/runs/${run.id}`, { headers: { cookie } })).json(); assert.equal(saved.status, 'finished'); assert.equal(saved.problems[0].box.length, 4); assert.ok(saved.problems[0].box[2] > 0.2); assert.doesNotMatch(JSON.stringify(saved), /Teapot/);
+  const kinds = saved.found.map((f) => f.kind); for (const k of ['Code error', 'Failed request', 'Button with no name', 'Broken picture']) assert.ok(kinds.includes(k), `${k} in ${kinds}`);
+});
