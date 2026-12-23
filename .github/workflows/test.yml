@@ -2,6 +2,7 @@ name: Tests
 on:
   push: { branches: [main] }
   pull_request:
+  workflow_call:
 permissions: { contents: read }
 jobs:
   test:
@@ -36,10 +37,10 @@ jobs:
         with: { node-version: latest }
       - run: npm install -g npm@latest && npm --version
       - name: Install this copy
-        if: github.event.repository.private
+        if: github.ref != 'refs/heads/main'
         run: npm pack --silent && mkdir ../new && cd ../new && npm install -g ../userstumble/userstumble-*.tgz
       - name: Install with the exact command from the README
-        if: ${{ !github.event.repository.private }}
+        if: github.ref == 'refs/heads/main'
         run: |
           CMD=$(grep -oE 'npm install -g --allow-remote=root https://\S+' README.md | head -1) && mkdir ../new && cd ../new && echo "$CMD" && $CMD
       - name: First use

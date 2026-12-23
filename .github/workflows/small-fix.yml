@@ -1,0 +1,34 @@
+name: Small fix
+# A fix made while the owner is away. It goes live only if it is small, safe and passes every test on Mac, Windows and Linux.
+on:
+  push: { branches: ["claude/fix-*"] }
+permissions: { contents: read }
+concurrency: small-fix
+jobs:
+  small:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - run: git show origin/main:scripts/small-fix.sh > /tmp/small-fix.sh && bash /tmp/small-fix.sh origin/main
+  tests:
+    needs: small
+    uses: ./.github/workflows/test.yml
+  live:
+    needs: [small, tests]
+    runs-on: ubuntu-latest
+    permissions: { contents: write, actions: write }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, fetch-depth: 0 }
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          [ "$(git merge-base origin/main "$SHA")" = "$(git rev-parse origin/main)" ] || { echo "Something newer went live first."; exit 1; }
+          title=$(git log -1 --format=%s "$SHA" | cut -c1-72)
+          git config user.name zacapos; git config user.email 287549215+zacapos@users.noreply.github.com
+          git merge -q --squash "$SHA"
+          node scripts/bump.js; git add -A; git commit -qm "$title"; git push -q origin main
+          git push -q origin --delete "$BRANCH"; gh workflow run watch.yml
