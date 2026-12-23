@@ -2,7 +2,7 @@ import { chromium } from 'playwright-core';
 import { readScreen, findFaults, holdStill } from './page.js';
 
 // Boxes from other sites, like robot checks and payment forms, are drawn at half size in screenshots unless they share the page's process.
-const ARGS = ['--disable-site-isolation-trials', '--disable-features=IsolateOrigins,site-per-process'];
+const ARGS = ['--disable-site-isolation-trials'];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export async function launchBrowser() {
