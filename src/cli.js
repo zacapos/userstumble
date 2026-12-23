@@ -1,6 +1,6 @@
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { parseArgs } from 'node:util';
 import { everyone } from './people.js'; import { brief, testText } from './brief.js';
-import { call, ensure, running, address, openPage } from './client.js';
+import { call, comeBack, ensure, running, address, openPage } from './client.js';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const HELP = `UserStumble: AI people with different habits try your app and show you where they got stuck.
 
@@ -19,6 +19,7 @@ const HELP = `UserStumble: AI people with different habits try your app and show
   userstumble open     Open the results page
   userstumble people   Who can test your app
   userstumble guide    Full instructions for AI agents
+  userstumble updates off|on   It updates itself. This stops or starts that
   userstumble doctor   Check this computer is ready
   userstumble mcp      Run as an MCP server, for agents that cannot use a terminal
   userstumble reset-password you@example.com   Forgot your password
@@ -43,12 +44,13 @@ async function main() {
       const { launchBrowser } = await import('./browser.js'); const { browser, name } = await launchBrowser(); await browser.close();
       return console.log(`Ready. Node ${process.version}, browser: ${name}.`);
     }
+    case 'updates': { const u = await import('./update.js'); if (['on', 'off'].includes(rest[0])) u.turn(rest[0] === 'on'); return console.log(u.isOn() ? 'UserStumble updates itself.' : `UserStumble does not update itself. To update, run: ${u.COMMAND}`); }
     case 'open': { const s = await ensure(); openPage(address(s)); return console.log(address(s)); }
     case 'reset-password': { const { resetCode } = await import('./accounts.js'); const code = resetCode(rest[0]), s = await ensure(), url = `${address(s)}/#/reset/${code}`; if (!v['no-open']) openPage(url); return console.log(`Choose a new password here (works for 30 minutes):\n${url}`); }
     case 'stop': { if (!(await running())) return console.log('It was not running.'); await call('stop'); for (let i = 0; i < 60 && (await running()); i++) await new Promise((r) => setTimeout(r, 100)); return console.log('Stopped.'); }
     case 'connect': {
       const s = await ensure(), end = Date.now() + (Number(v.wait) || 90) * 1000; if (!v['no-open'] && !s.greeted) { openPage(address(s)); console.log(`The page: ${address(s)} (if it did not open by itself, give the owner this link)`); }
-      for (;;) { const left = (end - Date.now()) / 1000, r = await call('wait', { agent: v.agent, seconds: Math.min(left, 240), more: left > 242 }); if (!r.again || end - Date.now() < 1500) return console.log(r.text); }
+      for (;;) { const left = (end - Date.now()) / 1000, r = await call('wait', { agent: v.agent, seconds: Math.min(left, 240), more: left > 242 }); if (r.restarting) { await comeBack(); continue; } if (!r.again || end - Date.now() < 1500) return console.log(r.text); }
     }
     case 'ready': return console.log((await call('ready', { test: v.test, url: v.url }, { startServer: true })).text);
     case 'start': {

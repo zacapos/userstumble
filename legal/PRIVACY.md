@@ -1,6 +1,6 @@
 # Privacy policy
 
-Version 4. Last updated 23 December 2026.
+Version 5. Last updated 23 December 2026.
 
 The short version: UserStumble runs on your computer, and what you do in it stays there. We do not receive your name, your email, your tests or how you use it.
 
@@ -23,7 +23,7 @@ It is saved in a folder called .userstumble in your home folder. We cannot see i
 - Your AI agent reads the text and pictures of the app being tested. The company behind that AI receives them and handles them under its own privacy policy, possibly in another country.
 - If you copy the fixes, the text goes to whichever AI assistant you paste it into.
 - The app you test is opened in a real browser, so it sees a visit from your internet address, plus anything typed into it.
-- GitHub hosts the project and our website. It handles information about visitors and people who download UserStumble, such as internet addresses, under its own policy. It tells us how many times UserStumble was downloaded, but not by whom.
+- GitHub hosts the project and our website. It handles information about visitors and people who download UserStumble, such as internet addresses, under its own policy. UserStumble also contacts GitHub when it starts and every six hours to look for a new version, and downloads it if there is one. This sends nothing about you or your tests. GitHub tells us how many times UserStumble was downloaded, but not by whom.
 
 Our website uses a service called GoatCounter to count visits. It has no ads and no cookies. We see totals only: which pages were opened, the site that linked to us, the country, language, browser, type of computer and screen size. To avoid counting someone twice, GoatCounter keeps their internet address and browser type in memory for up to 8 hours, and does not save them. Its privacy policy is at goatcounter.com/help/privacy. Your choice of light or dark is saved in your own browser.
 

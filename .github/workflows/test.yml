@@ -50,3 +50,5 @@ jobs:
           grep -q "The page: http://localhost" said.txt
           grep -q "Nothing to do yet" said.txt
           userstumble stop
+      - name: It updates itself
+        run: bash scripts/try-update.sh

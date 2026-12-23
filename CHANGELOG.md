@@ -6,6 +6,12 @@ What changed in each version, newest first.
 - Middle number (v1.1.0): something new
 - Last number (v1.0.2): small fixes
 
+## v1.1.0 (23 December 2026)
+
+- UserStumble now updates itself, between tests. If an update does not work, it puts the old version back
+- To turn that off, run `userstumble updates off`
+- The terms and privacy policy explain it, so you will be asked to agree again
+
 ## v1.0.1 (23 December 2026)
 
 - Setup now installs the newest finished version, after every test has passed

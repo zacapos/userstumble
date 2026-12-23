@@ -2,7 +2,7 @@ import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node
 import { HOME } from './store.js';
 
 // Raise this when TERMS.md or PRIVACY.md changes in a way people must agree to again.
-export const LEGAL_VERSION = 4;
+export const LEGAL_VERSION = 5;
 const DAY = 864e5, FILE = path.join(HOME, 'accounts.json'), scrypt = promisify(crypto.scrypt);
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
 const hash = async (pw, salt = crypto.randomBytes(16).toString('hex')) => `${salt}:${(await scrypt(pw.normalize('NFKC'), salt, 64, { N: 32768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 })).toString('hex')}`;

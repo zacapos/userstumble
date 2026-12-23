@@ -50,6 +50,7 @@ Quote text safely: put it in single quotes if it contains `$` or backticks.
 
 ## If something goes wrong
 - UserStumble opens a browser and a page on this computer. If your commands run in a sandbox that blocks that, ask the user to allow them.
+- It updates itself between tests. If it says it could not, run the command it gives you, then carry on.
 - "Look again" means the screen changed. Run `look` and carry on.
 - `userstumble stop` then `userstumble open` restarts the page. Tests are kept.
 - No terminal? Use the MCP server: `userstumble mcp`. Begin with wait_for_job. The other tools are app_ready, start_test, look, act, finish_person, save_problem and write_report.

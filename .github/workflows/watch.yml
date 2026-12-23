@@ -36,3 +36,5 @@ jobs:
           echo "$CMD"; mkdir ../new; cd ../new; $CMD
           userstumble --version
           userstumble doctor
+      - name: It updates itself
+        run: bash scripts/try-update.sh

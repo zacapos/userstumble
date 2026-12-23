@@ -174,7 +174,7 @@ async function account() {
   const [p, , pi] = field('Your password', { type: 'password', autocomplete: 'current-password' }), err = h('p', { className: 'err', role: 'alert' });
   main.replaceChildren(h('div', { className: 'mine' }, h('h1', { className: 'huge' }, ME.name), h('p', { className: 'lead' }, ME.email), await myApps(),
     h('div', { className: 'row' }, h('button', { type: 'button', className: 't', onclick: async () => { await post('logout'); await session(); location.hash = '#/login'; route(); } }, 'Log out'), reportBtn(), docBtn('terms', 'Terms'), docBtn('privacy', 'Privacy policy')),
-    h('p', { className: 'grey built' }, 'Built by ', h('a', { className: 't', href: 'https://zacapostolopoulos.com', target: '_blank', rel: 'noreferrer' }, 'Zac Apostolopoulos')),
+    h('p', { className: 'grey built' }, 'Built by ', h('a', { className: 't', href: 'https://zacapostolopoulos.com', target: '_blank', rel: 'noreferrer' }, 'Zac Apostolopoulos'), `. Version ${META.version}${META.updates ? ', updates itself' : ''}.`),
     h('details', {}, h('summary', { className: 't' }, 'Delete my account'), h('form', { className: 'form', onsubmit: async (e) => { e.preventDefault(); try { await post('remove', { password: pi.value }); await session(); location.hash = '#/'; route(); } catch (x) { err.textContent = x.message; } } }, h('p', {}, 'This removes your login from this computer and cannot be undone. Your past tests stay.'), p, err, go('Delete it')))));
 }
 
@@ -284,12 +284,14 @@ async function route() {
 addEventListener('hashchange', () => smooth(async () => { scrollTo({ top: 0, behavior: 'instant' }); await route(); }));
 addEventListener('keydown', (e) => { if (e.target.matches('input') || document.querySelector('dialog[open]') || e.metaKey || e.altKey || e.ctrlKey) return; if (keys[e.key]) { e.preventDefault(); location.hash = keys[e.key]; } });
 newBtn.addEventListener('click', () => { pending = false; Object.assign(form, { step: 0, url: '', goal: '', people: null, forms: false, typed: false }); });
+// A newer version is running. Load its page, but never while someone is filling something in.
+function fresh() { const typing = [...document.querySelectorAll('input:not([type=checkbox]):not([type=radio]), textarea')].some((i) => i.value); if (typing || document.querySelector('dialog[open]')) setTimeout(fresh, 20000); else location.reload(); }
 let ears;
 function listen() { if (ears && ears.readyState !== 2) return; ears = new EventSource('/api/events');
   // When the program stops, the AI is gone too. When it comes back, maybe as a newer version, catch up with it.
   let lost = false; ears.onerror = () => { lost = true; if (AI) { AI = null; paintAI(); if (view.id && run?.status === 'running' && !document.querySelector('dialog[open]')) draw(); } };
   ears.onopen = async () => {
-    const v = (await get('/api/ping').catch(() => ({}))).version; if (v && META && v !== META.version) return location.reload(); if (!lost) return; lost = false;
+    const v = (await get('/api/ping').catch(() => ({}))).version; if (v && META && v !== META.version) return fresh(); if (!lost) return; lost = false;
     await session().catch(() => {}); if (!ME || document.querySelector('dialog[open]')) return; if (view.id) { run = await get(`/api/runs/${view.id}`).catch(() => run); draw(); } else if (main.querySelector('.how') && AI) route();
   };
   ears.onmessage = async (e) => {

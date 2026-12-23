@@ -47,5 +47,7 @@ export class Jobs {
     this.queue = []; if (this.status) this.give(r);
     return { text: `UserStumble is testing it now. Keep the app running until the test has finished. Tell the owner to watch their UserStumble page${this.status ? '' : ', and to connect their AI there first'}.` };
   }
+  // The page is about to swap itself for a newer version, so ask the agent to come back in a moment.
+  restarting() { this.waiter?.done({ again: true, restarting: true, text: 'UserStumble is updating itself. Run the same command again.' }); }
   finished() { if (this.agent) this.agent.working = false; this.active = Date.now(); this.emit(); }
 }

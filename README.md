@@ -9,7 +9,7 @@
 Free to use. It runs on your computer and uses the AI assistant you already have.
 
 [![Tests](https://github.com/zacapos/userstumble/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/zacapos/userstumble/actions/workflows/test.yml)
-[![Version](https://img.shields.io/badge/version-1.0.1-black)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.1.0-black)](CHANGELOG.md)
 [![Node](https://img.shields.io/badge/node-20%2B-black)](https://nodejs.org)
 [![Licence](https://img.shields.io/badge/licence-PolyForm%20Shield-black)](LICENSE.md)
 
@@ -48,7 +48,7 @@ Set up UserStumble for me: https://github.com/zacapos/userstumble
 When a test ends, just tell me it is finished. I read the results on the page.
 ```
 
-To update later, ask your assistant to run step 2 again.
+It keeps itself up to date after that.
 
 ## How it works
 
@@ -63,6 +63,7 @@ To update later, ask your assistant to run step 2 again.
 - Only test apps you own or have permission to test.
 - Tests use your AI assistant, so they count towards its usage limits.
 - Your account and results are saved on your computer. Your AI assistant sees the pages it tests.
+- It checks GitHub for a new version and installs it by itself, never during a test. To stop that: `userstumble updates off`.
 - The people are AI and can be wrong. Try your app with real people too.
 
 ## More

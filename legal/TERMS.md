@@ -1,6 +1,6 @@
 # Terms
 
-Version 4. Last updated 23 December 2026.
+Version 5. Last updated 23 December 2026.
 
 These terms are an agreement between you and the people who run the UserStumble project ("we", "us"). They cover your use of the UserStumble software. You must agree to them to make an account. If you do not agree, please do not use it.
 
@@ -63,6 +63,8 @@ If you use UserStumble for a business, or you break section 3, and someone makes
 You can stop at any time by deleting your account and the software. Your permission under these terms ends if you break them. Sections 5 and 8 to 15 carry on afterwards.
 
 ## 14. Changes
+UserStumble installs its own updates, to fix problems and add things. You can turn this off with the command userstumble updates off, but then you may miss important fixes.
+
 We may update these terms. If a change matters, the software will show you the new terms and ask you to agree before you carry on.
 
 ## 15. Law and disputes
