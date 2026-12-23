@@ -8,10 +8,10 @@ What changed in each version, newest first.
 
 ## v0.6.1 (23 December 2026)
 
-A big round of testing, and everything it turned up is fixed.
+A big round of testing, and fixes for what it turned up.
 
 - Links that open a new tab now work in a test. Before, nothing happened
-- If your app will not open, freezes or stops halfway, the page says so in plain words
+- If your app will not open, sends people to another website, freezes or stops halfway, the page says so in plain words
 - Apps that move between localhost and 127.0.0.1, or use https on your own computer, can be tested
 - If UserStumble stops or is updated, the page notices, catches up and never leaves a test stuck
 - Updating swaps the running copy for the new one by itself

@@ -97,7 +97,9 @@ export class Tester {
       if (sameSite(p.url(), this.allowed) && p.url() !== 'about:blank') { const old = this.page; this.page = p; this.watch(p); this.note('It opened in a new tab.'); await old.close().catch(() => {}); }
       else { this.note('A new tab for another website was closed. The test stays on your app.'); await p.close().catch(() => {}); }
     };
-    const t0 = Date.now(); const r = await this.page.goto(url, { waitUntil: 'domcontentloaded', timeout: 25000 }).catch((e) => { throw new Error(`Could not open ${this.url}. ${whyNot(String(e.message))}`); });
+    // If it sends people to another website, say so at once instead of waiting for that one to answer.
+    const gone = new Promise((_, no) => this.page.on('request', (q) => { let main = false; try { main = q.isNavigationRequest() && q.frame() === this.page.mainFrame(); } catch { /* another tab */ } if (main && !this.screen && !sameSite(q.url(), this.allowed)) { this.away = new URL(q.url()).host; no(new Error('away')); } })); gone.catch(() => {});
+    const t0 = Date.now(); const r = await Promise.race([this.page.goto(url, { waitUntil: 'domcontentloaded', timeout: 25000 }), gone]).catch((e) => { if (!this.away) throw new Error(`Could not open ${this.url}. ${whyNot(String(e.message))}`); });
     if (this.away) throw new Error(`Could not open ${this.url}. It sends people to ${this.away}, so test that address instead.`);
     const secs = (Date.now() - t0) / 1000; if (secs > 4) this.spot('Slow page', `The first page took ${secs.toFixed(1)} seconds to appear`);
     if (r && r.status() >= 400) this.note(`The page answered with error ${r.status()}.`);

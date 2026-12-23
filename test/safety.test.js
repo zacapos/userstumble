@@ -21,9 +21,13 @@ test('a broken web address cannot stop the program', async () => {
 });
 test('a live site under test cannot reach this computer or the home network', async () => {
   for (const h of ['localhost', '127.0.0.1', '10.0.0.1', '192.168.1.1', '172.20.0.1', '169.254.169.254', '[::1]', 'router.local']) assert.ok(inside(h), h); for (const h of ['example.com', '172.40.0.1', '11.0.0.1', 'localhost.evil.com']) assert.ok(!inside(h), h);
-  const { browser } = await launchBrowser(), t = new Tester({ browser, who: 'sam', person: { device: 'phone', viewport: { width: 390, height: 760 }, words: 60 }, url: 'https://example.com/', allowed: ['example.com'], lookOnly: true, saveShot: async () => '' });
+  const { browser } = await launchBrowser();
+  // Stands in for a live website, so the test does not need the internet.
+  const stopped = [], passed = [], own = (r) => { const u = new URL(r.request().url()); return { request: () => r.request(), abort: () => { stopped.push(u.hostname); return r.abort(); }, continue: () => (u.hostname === 'example.com' ? r.fulfill({ contentType: 'text/html', body: '<h1>Live</h1>' }) : (passed.push(u.hostname), r.continue())) }; };
+  const stage = { version: () => browser.version(), newContext: async (o) => { const c = await browser.newContext(o), route = c.route.bind(c), sockets = c.routeWebSocket.bind(c); c.route = (m, f) => route(m, (r) => f(own(r))); c.routeWebSocket = (m, f) => sockets(m, (w) => { stopped.push('socket'); return f(w); }); return c; } };
+  const t = new Tester({ browser: stage, who: 'sam', person: { device: 'phone', viewport: { width: 390, height: 760 }, words: 60 }, url: 'https://example.com/', allowed: ['example.com'], lookOnly: true, saveShot: async () => '' });
   try { await t.open(); let hits = 0; const s = http.createServer((q, r) => { hits++; r.end(); }); await new Promise((k) => s.listen(0, '127.0.0.1', k)); const at = `127.0.0.1:${s.address().port}`;
-    await t.page.evaluate(async (a) => { await fetch(`http://${a}/`, { mode: 'no-cors' }).catch(() => {}); await new Promise((k) => { const w = new WebSocket(`ws://${a}/`); w.onclose = w.onerror = k; setTimeout(k, 1500); }); }, at).catch(() => {}); s.close(); assert.equal(hits, 0);
+    await t.page.evaluate(async (a) => { await fetch(`http://${a}/`, { mode: 'no-cors' }).catch(() => {}); await new Promise((k) => { const w = new WebSocket(`ws://${a}/`); w.onclose = w.onerror = k; setTimeout(k, 1500); }); }, at).catch(() => {}); s.close(); assert.equal(hits, 0); assert.deepEqual(passed, []); assert.ok(stopped.includes('127.0.0.1'), 'the request was stopped'); assert.ok(stopped.includes('socket'), 'the live connection was stopped');
   } finally { await t.close(); await browser.close(); }
 });
 test('passwords are never saved and hidden characters are taken out', async () => {

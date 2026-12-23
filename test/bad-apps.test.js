@@ -8,7 +8,7 @@ const PAGES = {
 before(async () => {
   app = http.createServer((q, r) => {
     r.setHeader('content-type', 'text/html'); const p = q.url;
-    if (p === '/away') { r.writeHead(302, { location: 'http://example.com/' }); return r.end(); }
+    if (p === '/away') { r.writeHead(302, { location: 'http://203.0.113.1/' }); return r.end(); }
     if (p === '/round') { r.writeHead(302, { location: '/round' }); return r.end(); }
     if (p === '/loopback') { r.writeHead(302, { location: `http://127.0.0.1:${app.address().port}/next` }); return r.end(); }
     if (p === '/file') { r.setHeader('content-disposition', 'attachment; filename=a.csv'); return r.end('a,b'); }
@@ -25,4 +25,4 @@ test('a new tab for another website is not opened', () => visit('/', async (t) =
 test('localhost and 127.0.0.1 are the same app', () => visit('/', async (t) => { await press(t, 'Same place'); assert.match(t.screen.url, /127\.0\.0\.1:\d+\/next$/); }));
 test('a download is explained, not blamed on the app', () => visit('/', async (t) => { await press(t, 'Get file'); assert.match(t.takeNotes().join(), /started to download/); }));
 test('"leave this page?" does not trap anyone', () => visit('/form', async (t) => { await t.act('type', 1, 'x'); await press(t, 'Leave'); assert.match(t.screen.url, /\/next$/); }));
-test('an app that sends people elsewhere, or in circles, says so', async () => { await assert.rejects(visit('/away'), /sends people to example\.com/); await assert.rejects(visit('/round'), /round in circles/); });
+test('an app that sends people elsewhere, or in circles, says so', async () => { await assert.rejects(visit('/away'), /sends people to 203\.0\.113\.1/); await assert.rejects(visit('/round'), /round in circles/); });
