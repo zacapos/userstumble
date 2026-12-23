@@ -8,3 +8,4 @@ test('a problem opens once, closes with what fixed it, and keeps its words', () 
   const again = follow('Tests', [run(5, 'success', 'd')], [{ id: 5, check: 'Tests', what: 'A test failed', at: run(5).at, sha: 'd' }], tools); assert.match(again[0].how, /tried again/);
 });
 test('it says what failed in plain words', () => { assert.equal(words('Watch', ['website']), 'The website was not working'); assert.equal(words('Tests', ['test (ubuntu-latest, 20)', 'test (macos-latest, 24)']), 'A test failed on Linux, Mac'); assert.match(words('Tests', ['setup (windows-latest)']), /setup/); });
+test('a check GitHub had no free computer for is not a problem', () => { assert.deepEqual(follow('Watch', [run(1, 'failure', 'a')], [], { ...tools, jobsOf: () => [] }), []); });

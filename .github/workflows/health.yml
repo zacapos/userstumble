@@ -1,16 +1,18 @@
 name: Health log
-# After every check, writes down what broke, when, and what fixed it, on the "health" branch.
+# After every check, and every hour, writes down what broke, when, and what fixed it, on the "health" branch.
 on:
   workflow_run:
-    workflows: [Watch, Tests, Release]
+    workflows: [Watch, Tests, Release, Small fix]
     types: [completed]
-    branches: [main]
+    branches: [main, "claude/fix-*"]
+  schedule:
+    - cron: "47 * * * *"
   workflow_dispatch:
 permissions: { contents: write, actions: read }
 concurrency: health
 jobs:
   log:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.head_repository.full_name == github.repository
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env: { GH_TOKEN: "${{ github.token }}" }
