@@ -12,3 +12,4 @@ test('being blocked from saving or from opening the page says what to do', () =>
 test('the setup message works on new versions of npm, which refuse links unless told', () => {
   const s = fs.readFileSync(path.join(import.meta.dirname, '../README.md'), 'utf8'); assert.match(s, /npm install -g --allow-remote=root https:\/\/github\.com\/zacapos\/userstumble\/archive\/refs\/heads\/main\.tar\.gz/); assert.ok(!/npm install -g (?!--allow-remote=root)/.test(s));
 });
+test('the command is allowed to run', { skip: process.platform === 'win32' }, () => { assert.ok(fs.statSync(BIN).mode & 0o100); });
