@@ -1,4 +1,4 @@
-// Keeps the log of what broke, when, and what fixed it, plus each day's download numbers. The owner's dashboard reads it.
+// Keeps the log of what broke, when, and what fixed it, plus each day's visits and downloads. The owner's dashboard reads it.
 // Usage: node scripts/health.js old.json new.json   (needs GH_TOKEN and the full git history)
 import fs from 'node:fs'; import { execFileSync } from 'node:child_process'; import { pathToFileURL } from 'node:url';
 const OS = { ubuntu: 'Linux', windows: 'Windows', macos: 'Mac' };
@@ -30,6 +30,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
     problems = follow(check, runs, problems, { jobsOf, between });
   }
   const assets = gh('/releases?per_page=100').flatMap((r) => r.assets), sum = (n) => assets.filter((a) => a.name === n).reduce((t, a) => t + a.download_count, 0);
-  const day = new Date().toLocaleDateString('sv-SE', { timeZone: 'Australia/Melbourne' }), days = { ...old.days, [day]: { installs: sum('userstumble.tgz'), updates: sum('userstumble-update.tgz'), stars: gh('').stargazers_count } };
+  const visits = await fetch('https://zacapos.goatcounter.com/counter/TOTAL.json', { signal: AbortSignal.timeout(20000) }).then((r) => r.json()).then((r) => Number(String(r.count).replace(/\D/g, ''))).catch(() => undefined);
+  const day = new Date().toLocaleDateString('sv-SE', { timeZone: 'Australia/Melbourne' }), days = { ...old.days, [day]: { installs: sum('userstumble.tgz'), updates: sum('userstumble-update.tgz'), stars: gh('').stargazers_count, visits } };
   fs.writeFileSync(to, JSON.stringify({ updated: new Date().toISOString(), problems: problems.sort((a, b) => (a.at < b.at ? 1 : -1)), days }, null, 1));
 }
