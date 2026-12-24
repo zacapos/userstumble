@@ -21,4 +21,4 @@
 **Releasing a version:** only when the owner asks.
 1. Add a plain-words entry to `CHANGELOG.md`.
 2. Run `npm test`, then `npm version patch --no-git-tag-version` for small fixes, `minor` for something new, or `major` for a big change. Change the version in the README badge too.
-3. Commit and push. Once every test passes, GitHub makes the release by itself (`release.yml`).
+3. Commit and push. Once every test passes, GitHub makes the release by itself (`release.yml`). The Mac test (`mac.yml`) comes last and can wait hours for a free Mac.

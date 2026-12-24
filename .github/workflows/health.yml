@@ -8,14 +8,14 @@ on:
   schedule:
     - cron: "47 * * * *"
   workflow_dispatch:
-permissions: { contents: write, actions: read }
+permissions: { contents: write, actions: write }
 concurrency: health
 jobs:
   log:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    env: { GH_TOKEN: "${{ github.token }}" }
+    env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
     steps:
       - uses: actions/checkout@v4
         with: { ref: main, fetch-depth: 0 }
@@ -25,3 +25,4 @@ jobs:
           cd "$new"; git init -q -b health; git add health.json
           git -c user.name=github-actions -c user.email=actions@users.noreply.github.com commit -qm "Health log"
           git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" health
+      - run: bash scripts/mac-due.sh

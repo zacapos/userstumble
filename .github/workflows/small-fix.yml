@@ -1,5 +1,6 @@
 name: Small fix
-# A fix made while the owner is away. It goes live only if it is small, safe and passes every test on Mac, Windows and Linux.
+# A fix made while the owner is away. It goes live only if it is small, safe and passes every test on Windows and Linux.
+# People get it once it passes on a Mac too.
 on:
   push: { branches: ["claude/fix-*"] }
 permissions: { contents: read }
@@ -32,4 +33,4 @@ jobs:
           git merge -q --squash "$SHA"
           if git diff --cached --name-only | grep -qE '^(bin|src|web)/'; then node scripts/bump.js; fi # only a change people get needs a new version
           git add -A; git commit -qm "$title"; git push -q origin main
-          git push -q origin --delete "$BRANCH"; gh workflow run release.yml
+          git push -q origin --delete "$BRANCH"; gh workflow run mac.yml --ref mac -f sha="$(git rev-parse HEAD)" # then it goes out

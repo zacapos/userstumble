@@ -7,6 +7,7 @@ const OS = { ubuntu: 'Linux', windows: 'Windows', macos: 'Mac' };
 export function words(check, jobs) {
   const on = [...new Set(jobs.map((j) => OS[j.match(/\((ubuntu|windows|macos)/)?.[1]]).filter(Boolean))].join(', '), at = on ? ` on ${on}` : '', has = (w) => jobs.some((j) => j.startsWith(w));
   if (check === 'Release') return 'A new version did not go out';
+  if (check === 'Mac') return 'A test, the install or updating failed on Mac';
   if (check === 'Watch') return [has('website') && 'The website was not working', has('install') && `Installing or updating UserStumble failed${at}`].filter(Boolean).join('. ') || 'The regular check failed';
   return has('setup') && !has('test') ? `First-time setup or updating failed a test${at}` : `A test failed${at}`;
 }
@@ -28,8 +29,8 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   let problems = (old.problems || []).filter((p) => p.what !== 'The regular check failed'); const checks = {};
   const between = (a, b) => { try { return execFileSync('git', ['log', '--reverse', '--format=%s', `${a}..${b}`], { encoding: 'utf8' }).trim().split('\n').slice(0, 3).join('. '); } catch { return ''; } };
   const jobsOf = (id) => gh(`/actions/runs/${id}/jobs`).jobs.filter((j) => ['failure', 'timed_out'].includes(j.conclusion)).map((j) => j.name);
-  for (const [check, file] of [['Watch', 'watch.yml'], ['Tests', 'test.yml'], ['Release', 'release.yml']]) {
-    const runs = gh(`/actions/workflows/${file}/runs?branch=main&status=completed&per_page=50`).workflow_runs.filter((r) => ['success', 'failure', 'timed_out'].includes(r.conclusion) && r.event !== 'pull_request').map((r) => ({ id: r.id, conclusion: r.conclusion, at: r.created_at, done: r.updated_at, sha: r.head_sha })).reverse();
+  for (const [check, file, branch = 'main'] of [['Watch', 'watch.yml'], ['Tests', 'test.yml'], ['Mac', 'mac.yml', 'mac'], ['Release', 'release.yml']]) {
+    const runs = gh(`/actions/workflows/${file}/runs?branch=${branch}&status=completed&per_page=50`).workflow_runs.filter((r) => ['success', 'failure', 'timed_out'].includes(r.conclusion) && r.event !== 'pull_request').map((r) => ({ id: r.id, conclusion: r.conclusion, at: r.created_at, done: r.updated_at, sha: check === 'Mac' ? r.display_title.split(' ')[1] : r.head_sha })).reverse();
     problems = follow(check, runs, problems, { jobsOf, between });
     const last = runs.findLast((r) => r.conclusion === 'success' || jobsOf(r.id).length); checks[check] = last ? { ok: last.conclusion === 'success', at: last.done, id: last.id } : null;
   }
