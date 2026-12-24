@@ -1,0 +1,38 @@
+name: Mac
+# Tests one copy on a Mac, then lets its new version go out. GitHub has few free Macs, so this waits its turn away from
+# the other tests: having no Mac is not a failure, it is tried again later. Started by scripts/mac-due.sh.
+# It runs on the "mac" branch, which holds only a copy of this file: after changing it, update that branch too.
+run-name: Mac ${{ inputs.sha }}
+on:
+  workflow_dispatch:
+    inputs:
+      sha: { description: The commit to test, required: true }
+      again: { description: "yes on the second try", default: "no" }
+permissions: { contents: read }
+concurrency: mac
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ inputs.sha }}" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci && npm install -g . && userstumble doctor
+      - run: npm test
+        env: { LONG: 1 }
+      - run: npm uninstall -g userstumble && npm install -g npm@latest
+      - run: bash scripts/check-install.sh
+      - run: bash scripts/try-update.sh
+  next:
+    needs: mac
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: { contents: write, actions: write }
+    env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}", SHA: "${{ inputs.sha }}", AGAIN: "${{ inputs.again }}", RESULT: "${{ needs.mac.result }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - run: bash scripts/mac-next.sh ${{ github.run_id }}
