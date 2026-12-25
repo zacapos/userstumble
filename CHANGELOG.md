@@ -6,6 +6,12 @@ What changed in each version, newest first.
 - Middle number (v1.1.0): something new
 - Last number (v1.0.2): small fixes
 
+## v1.2.0 (25 December 2026)
+
+- A robot check no longer ends a test. Your assistant runs a copy of your app on your computer, and everyone carries on from the same page
+- The page you watch a test on no longer gets stuck. It now checks for news by itself
+- If the test browser closes by itself, people now keep their place
+
 ## v1.1.1 (25 December 2026)
 
 - The sign-up page now says what UserStumble does. We found this by having UserStumble test itself

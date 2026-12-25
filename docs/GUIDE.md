@@ -33,11 +33,16 @@ Only if the owner asks for a test in chat.
    - `userstumble act choose 5 "Australia" --who margaret --thought "..."`
    - `userstumble act scroll down --who margaret --thought "..."`
    - also `scroll up`, `back`, `press enter` and `wait`
-4. `userstumble finish --who margaret --result done --thought "..."`, or `--result gave-up`. If a robot check stops them, never try to get past it: use `--result blocked`.
+4. `userstumble finish --who margaret --result done --thought "..."`, or `--result gave-up`. If a robot check stops them, never try to get past it: use `--result blocked`, then see the next part.
 5. When everyone has finished, save up to 3 problems, most serious first:
    `userstumble problem --who sam --step 4 --severity stops --circle "words on that screen" --title "..." --story "..." --fix "..."`
 6. `userstumble report --summary "..." --good "..."`
 7. Tell the owner it is finished and where the page is. Do not change their code.
+
+### When a robot check stops someone
+The test does not end there. UserStumble keeps the person where they were and tells you what to do: run a copy of the app on this computer, with the check's official test keys and nothing that spends money, sends email or touches live data. Then run:
+`userstumble local --url http://localhost:3000`
+Everyone carries on from the page they were on. If a copy really cannot work, finish them again with `--why "the reason, in plain words"`.
 
 Quote text safely: put it in single quotes if it contains `$` or backticks.
 
@@ -53,4 +58,4 @@ Quote text safely: put it in single quotes if it contains `$` or backticks.
 - It updates itself between tests. If it says it could not, run the command it gives you, then carry on.
 - "Look again" means the screen changed. Run `look` and carry on.
 - `userstumble stop` then `userstumble open` restarts the page. Tests are kept.
-- No terminal? Use the MCP server: `userstumble mcp`. Begin with wait_for_job. The other tools are app_ready, start_test, look, act, finish_person, save_problem and write_report.
+- No terminal? Use the MCP server: `userstumble mcp`. Begin with wait_for_job. The other tools are app_ready, start_test, look, act, finish_person, carry_on_here, save_problem and write_report.

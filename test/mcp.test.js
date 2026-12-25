@@ -7,7 +7,7 @@ test('an agent without a terminal can run a whole test over MCP', async () => {
   await c.connect(new StdioClientTransport({ command: process.execPath, args: [path.join(import.meta.dirname, '../bin/userstumble.js'), 'mcp'], env: { ...process.env } }));
   try {
     const use = async (name, a) => { const r = await c.callTool({ name, arguments: a }); assert.ok(!r.isError, r.content[0].text); return r.content; };
-    assert.deepEqual((await c.listTools()).tools.map((t) => t.name).sort(), ['act', 'app_ready', 'finish_person', 'look', 'save_problem', 'start_test', 'wait_for_job', 'write_report']);
+    assert.deepEqual((await c.listTools()).tools.map((t) => t.name).sort(), ['act', 'app_ready', 'carry_on_here', 'finish_person', 'look', 'save_problem', 'start_test', 'wait_for_job', 'write_report']);
     assert.match((await use('start_test', { url: base, goal: 'Sign up', people: ['sam'] }))[0].text, /Sam, 22/);
     const seen = await use('look', { who: 'sam' }); assert.equal(seen[1].type, 'image');
     await use('act', { who: 'sam', action: 'scroll', target: 'down', thought: 'Too long.' });

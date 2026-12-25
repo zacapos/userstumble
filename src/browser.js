@@ -90,6 +90,8 @@ export class Tester {
         await route.continue();
       } catch { /* page closed while loading */ }
     });
+    // Many apps keep your place in the tab itself, which closes with the browser. Put it back once, before the app looks.
+    if (this.place) await this.context.addInitScript(({ origin, items }) => { try { if (location.origin === origin && !sessionStorage.length) for (const [k, v] of items) sessionStorage.setItem(k, v); } catch { /* not allowed here */ } }, this.place);
     this.page = await this.context.newPage();
     this.watch(this.page);
     this.context.on('page', (p) => { if (p === this.page) return; const w = tab(p).catch(() => {}).finally(() => this.tabs.delete(w)); this.tabs.add(w); });
@@ -104,8 +106,8 @@ export class Tester {
     const gone = new Promise((_, no) => this.page.on('request', (q) => { let main = false; try { main = q.isNavigationRequest() && q.frame() === this.page.mainFrame(); } catch { /* another tab */ } if (main && !this.screen && !sameSite(q.url(), this.allowed)) { this.away = new URL(q.url()).host; no(new Error('away')); } })); gone.catch(() => {});
     const t0 = Date.now(); const r = await Promise.race([this.page.goto(url, { waitUntil: 'domcontentloaded', timeout: 25000 }), gone]).catch((e) => { if (!this.away) throw new Error(`Could not open ${this.url}. ${whyNot(String(e.message))}`); });
     if (this.away) throw new Error(`Could not open ${this.url}. It sends people to ${this.away}, so test that address instead.`);
-    const secs = (Date.now() - t0) / 1000; if (secs > 4) this.spot('Slow page', `The first page took ${secs.toFixed(1)} seconds to appear`);
-    if (r && r.status() >= 400) this.note(`The page answered with error ${r.status()}.`);
+    const secs = (Date.now() - t0) / 1000; if (secs > 4 && !this.copy) this.spot('Slow page', `The first page took ${secs.toFixed(1)} seconds to appear`);
+    this.status = r?.status(); if (this.status >= 400) this.note(`The page answered with error ${r.status()}.`);
     await this.settle(); return this.look();
   }
   watch(p) {
@@ -135,14 +137,23 @@ export class Tester {
     for (const f of await soon(this.page.evaluate(findFaults, this.person.device === 'phone'), 8000).catch(() => [])) this.spot(f.kind, f.text);
     if (this.page.url().startsWith('chrome-error:')) this.note('The app did not answer, so the page did not load. If it was running on this computer, it may have stopped. Tell the owner if it does not come back.');
     const robot = robotCheck(this.page.frames().slice(1).map((f) => f.url()), this.screen.title);
-    if (robot) { this.robot = robot; if (this.robotAt !== this.screen.url) { this.robotAt = this.screen.url; this.note(`There is a robot check on this page (${robot}). If it clears by itself, carry on as normal. If it stops this person, never try to get past it. Do any other part of the goal that does not need it, then finish them with the result blocked. Do not count it as a problem with the app.`); } }
+    if (robot) { this.robot = robot; if (this.robotAt !== this.screen.url) { this.robotAt = this.screen.url; this.note(`There is a robot check on this page (${robot}). If it clears by itself, carry on as normal. If it stops this person, never try to get past it. Finish them with the result blocked, and you will be told how they can carry on. Do not count it as a problem with the app.`); } }
     const buf = await this.page.screenshot({ type: 'jpeg', quality: 78, timeout: 10000 }).catch((e) => { if (!/Timeout/.test(e.message)) throw e; this.spot('Code error', 'The page keeps reloading or changing, so nobody could use it'); throw new Error(`Could not open ${this.path() || this.url} properly. The page keeps reloading itself. This is a real problem with the app.`); });
     this.state = await soon(this.context.storageState(), 5000).catch(() => this.state);
+    this.place = await soon(this.page.evaluate(() => ({ origin: location.origin, items: Object.entries(sessionStorage) })), 5000).catch(() => this.place);
     this.screen.shot = await this.saveShot(this.who, ++this.shots, buf);
     return this.screen;
   }
   // The browser itself can crash. Carry on from the same page, still signed in.
   async reopen(browser) { const url = this.screen?.url || this.url; this.browser = browser; await this.close(); this.busy = false; return this.open(url); }
+  // Carry on in a copy of the app on this computer, from the same page if the copy has it.
+  async move(base) {
+    const at = new URL(this.screen?.url || this.url), same = new URL(at.pathname + at.search, base).href;
+    Object.assign(this, { url: base, allowed: [new URL(base).host], lookOnly: false, copy: true, lost: true, state: undefined, place: undefined, robot: null, robotAt: null, screen: null, away: null, busy: false });
+    await this.close(); await this.open(same).catch((e) => { if (same === base) throw e; this.status = 500; });
+    if (this.status >= 400 && same !== base) { this.screen = this.away = null; this.notes = []; await this.close(); await this.open(base); }
+    this.lost = false; this.note('This is the same app, now running on this computer, where the robot check lets people through. Anything typed on this page has to be typed again.');
+  }
   signature() { return JSON.stringify([this.screen.url, this.screen.progress, this.screen.items.map((i) => [i.name, i.text, i.value, i.checked])]); }
 
   async act(action, target, text) {

@@ -3,6 +3,7 @@ import test, { after, before } from 'node:test'; import assert from 'node:assert
 const page = (b) => `<!doctype html><title>App</title><meta name=viewport content="width=device-width">${b}`; let app, url, browser;
 const PAGES = {
   '/': '<h1>Home</h1><a target=_blank href=/next>New tab</a><button onclick="window.open(\'/next\')">Pop up</button><a target=_blank href="http://example.com/">Away</a><a href=/file>Get file</a><a href=/loopback>Same place</a>',
+  '/steps': '<h1></h1><button onclick="go(1)">Next</button><script>function go(n) { sessionStorage.step = +(sessionStorage.step || 1) + n; document.querySelector("h1").textContent = "Step " + sessionStorage.step; } go(0);</script>',
   '/next': '<h1>Next page</h1>', '/form': '<input aria-label=Name><a href=/next>Leave</a><script>onbeforeunload = (e) => { e.preventDefault(); return "x"; }</script>',
 };
 before(async () => {
@@ -26,3 +27,8 @@ test('localhost and 127.0.0.1 are the same app', () => visit('/', async (t) => {
 test('a download is explained, not blamed on the app', () => visit('/', async (t) => { await press(t, 'Get file'); assert.match(t.takeNotes().join(), /started to download/); }));
 test('"leave this page?" does not trap anyone', () => visit('/form', async (t) => { await t.act('type', 1, 'x'); await press(t, 'Leave'); assert.match(t.screen.url, /\/next$/); }));
 test('an app that sends people elsewhere, or in circles, says so', async () => { await assert.rejects(visit('/away'), /sends people to 203\.0\.113\.1/); await assert.rejects(visit('/round'), /round in circles/); });
+
+test('people keep their place when the browser itself closes', async () => {
+  const mine = (await launchBrowser()).browser, t = new Tester({ browser: mine, who: 'sam', person: PEOPLE.sam, url: url + '/steps', allowed: [new URL(url).host], lookOnly: false, saveShot: async () => '' }), says = () => t.screen.items.map((i) => i.text).join();
+  try { await t.open(); await press(t, 'Next'); await press(t, 'Next'); assert.match(says(), /Step 3/); await t.reopen(mine); assert.match(says(), /Step 3/); } finally { await t.close(); await mine.close(); }
+});

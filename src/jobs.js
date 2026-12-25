@@ -4,13 +4,13 @@ import { LOCAL, appUrl, checkMayTest, loadRun, saveRun } from './store.js'; impo
 const QUIET = Number(process.env.USERSTUMBLE_QUIET_MS) || 60 * 60e3;
 
 // Is anything there at all? Any answer will do, even an error page or a home-made certificate, because the browser looks properly next.
-const answers = (u) => fetch(u, { redirect: 'manual', signal: AbortSignal.timeout(20000) }).then((r) => { r.body?.cancel().catch(() => {}); }).catch((e) => { if (!/CERT|SSL|TLS|SELF_SIGNED|SIGNATURE/.test(e.cause?.code || '')) throw new Error(`Nothing answered at ${u.href}. Check the app is running, then try again.`); });
+export const answers = (u) => fetch(u, { redirect: 'manual', signal: AbortSignal.timeout(20000) }).then((r) => { r.body?.cancel().catch(() => {}); }).catch((e) => { if (!/CERT|SSL|TLS|SELF_SIGNED|SIGNATURE/.test(e.cause?.code || '')) throw new Error(`Nothing answered at ${u.href}. Check the app is running, then try again.`); });
 
 export class Jobs {
   constructor(runs, address, emit) { Object.assign(this, { runs, address, emit, queue: [], agent: null, waiter: null, active: Date.now() }); }
   // Waiting agents check in every few minutes, working ones with every step.
-  get status() { const a = this.agent; return a && Date.now() - a.seen < (this.waiter ? 11 : a.working ? 5 : 1) * 60e3 ? { name: a.name, working: a.working } : null; }
-  seen() { if (this.agent) this.agent.seen = Date.now(); }
+  get status() { const a = this.agent; return a && Date.now() - a.seen < (this.waiter ? 11 : a.working ? (this.runs.live.get(this.runs.latest)?.run.wall ? 30 : 5) : 1) * 60e3 ? { name: a.name, working: a.working } : null; }
+  seen(playing) { if (!this.agent && playing && this.runs.live.size) { this.agent = { name: 'Your AI', seen: Date.now(), working: true }; this.emit(); } if (this.agent) this.agent.seen = Date.now(); }
   give(job) { this.active = Date.now(); this.queue.push(job); this.next(); this.emit(); }
   next() { if (!this.waiter || !this.queue.length) return; const w = this.waiter, j = this.queue.shift(); this.waiter = null; this.agent.working = true; this.seen(); w.done({ text: (j.again ? 'This test has already begun, so carry on from here. Skip anyone who has finished.\n\n' : '') + testText({ ...j, address: this.address() }) }); this.emit(); }
 

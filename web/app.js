@@ -19,7 +19,7 @@ paintTheme();
 
 // The program behind this page can be stopped or restarting. Say so plainly.
 const ring = async (u, o) => { try { return await fetch(u, o); } catch { throw new Error('UserStumble is not running. Ask your AI to run: userstumble open'); } };
-const get = async (u) => { const r = await ring(u); if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'Something went wrong.'); return r.json(); };
+const get = async (u) => { const r = await ring(u, { signal: AbortSignal.timeout(10000) }); if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'Something went wrong.'); return r.json(); };
 let META, run = null, view = { id: null, part: null }, keys = {};
 const P = (id) => run?.who?.[id] || META.people[id] || { name: id, label: 'Someone', device: 'phone', viewport: { width: 390, height: 760 } };
 const sheet = document.querySelector('link[rel=stylesheet]').sheet, painted = {};
@@ -236,7 +236,8 @@ function end() {
   main.replaceChildren(h('div', { className: 'bits sum' }, h('p', { className: 'grey' }, `${nice(run.copyOf || run.url)}${run.copyOf ? ' (on this computer)' : ''}, ${new Date(run.createdAt).toLocaleDateString([], { day: 'numeric', month: 'long' })}`), h('h1', { className: 'large' }, 'The short report'), h('p', { className: 'gist' }, run.summary || 'This test stopped before a report was written.'),
     h('h2', {}, 'Who got there'), h('ul', { className: 'rows' }, run.people.map((p) => h('li', {}, h('a', { href: link(p) }, h('b', { className: `nm p-${p}` }, P(p).name), h('span', { className: { done: 'got', 'gave-up': 'quit' }[run.testers[p].result] || 'grey' }, HOW[run.testers[p].result] || 'did not finish'))))),
     n + f > 0 && [h('h2', {}, 'What to fix'), h('ul', { className: 'rows' }, run.problems.map((p, i) => row(link(String(i + 1)), p.title, BITE[p.severity])), f > 0 && row(link('extra'), `${f} smaller fault${f > 1 ? 's' : ''}`, 'Spotted by the tool'))],
-    shut.length > 0 && [h('h2', {}, 'The robot check'), h('p', {}, `Your \u201care you human\u201d check stopped ${shut.length === run.people.length && shut.length > 1 ? 'everyone' : shut.map((p) => P(p).name).join(' and ')}, which is its job. Next time they test your app on this computer, where the check has a test mode that lets them in.`)],
+    shut.length > 0 && [h('h2', {}, 'The robot check'), h('p', {}, `Your \u201care you human\u201d check stopped ${shut.length === run.people.length && shut.length > 1 ? 'everyone' : shut.map((p) => P(p).name).join(' and ')}, which is its job.`), run.stuck && h('p', {}, run.stuck)],
+    run.copyOf && !shut.length && [h('h2', {}, 'Where it ran'), h('p', {}, 'In a copy of your app on this computer, so a robot check could not stop anyone.')],
     run.good && [h('h2', {}, 'What worked'), h('p', {}, run.good)],
     h('div', { className: 'nav' }, nextStep()), h('p', { className: 'small grey', css: { 'margin-top': '36px' } }, 'These people are AI. Try your app with real people too.')));
 }
@@ -257,9 +258,10 @@ function live() {
   keys = {}; const by = run.people.filter((p) => run.testers[p].firstShot).sort((a, b) => (run.testers[b].steps.at(-1)?.at || 0) - (run.testers[a].steps.at(-1)?.at || 0)), who = by.find((p) => !run.testers[p].result) || by[0];
   const wait = (t) => main.replaceChildren(h('div', { className: 'over' }, h('h1', { className: 'huge now' }, t), !AI && h('p', { className: 'lead' }, 'Your AI has gone quiet. ', h('a', { className: 't', href: '#/connect' }, 'Connect it again'), ' and it will carry on.'), h('div', { className: 'turn' }, stopBtn())));
   if (!who && run.trouble) return main.replaceChildren(h('div', { className: 'over' }, h('h1', { className: 'huge' }, 'Your app did not open.'), h('p', { className: 'lead' }, run.trouble), h('div', { className: 'turn' }, stopBtn())));
+  if (run.wall) return main.replaceChildren(h('div', { className: 'over' }, h('h1', { className: 'huge now' }, 'Getting past the robot check'), h('p', { className: 'lead' }, AI ? 'Your AI is setting up a copy of your app on this computer, where the check lets it in. Then everyone carries on. This can take a few minutes.' : ['Your AI has gone quiet. ', h('a', { className: 't', href: '#/connect' }, 'Connect it again'), ' and it will carry on.']), h('div', { className: 'turn' }, stopBtn())));
   if (!who) return wait('Opening your app'); if (run.people.every((p) => run.testers[p].result)) return wait('Everyone has finished. Writing it up');
   const t = run.testers[who], s = t.steps.at(-1);
-  main.replaceChildren(spread(who, plate(s?.after || t.firstShot, who), h('p', { className: 'who now' }, named(who), ' is trying your app'), h('h1', { className: 'large' }, s ? s.thought : 'Having a first look.'), s && h('p', { className: 'did' }, didText(s)), !AI && h('p', { className: 'quiet-ai' }, 'Your AI has gone quiet. ', h('a', { className: 't', href: '#/connect' }, 'Connect it again'), ' and it will carry on.'), h('div', { className: 'turn' }, stopBtn())));
+  main.replaceChildren(spread(who, plate(s?.after || t.firstShot, who), h('p', { className: 'who now' }, named(who), ` is trying your app${run.copyOf ? ' on this computer' : ''}`), h('h1', { className: 'large' }, s ? s.thought : 'Having a first look.'), s && h('p', { className: 'did' }, didText(s)), !AI && h('p', { className: 'quiet-ai' }, 'Your AI has gone quiet. ', h('a', { className: 't', href: '#/connect' }, 'Connect it again'), ' and it will carry on.'), h('div', { className: 'turn' }, stopBtn())));
 }
 function draw() {
   document.title = `${nice(run.url)} - UserStumble`; newBtn.hidden = false; const [a, b] = (view.part || '').split('/');
@@ -297,6 +299,19 @@ function listen() { if (ears && ears.readyState !== 2) return; ears = new EventS
   ears.onmessage = async (e) => {
   const o = JSON.parse(e.data), id = o.run;
   if ('agent' in o) { const was = !!AI; AI = o.agent; paintAI(); if (AI && pending) { try { await begin(); } catch (x) { startErr = x.message; location.hash = '#/'; } } else if (was !== !!AI && (location.hash === '#/connect' || main.querySelector('.how'))) connect(location.hash !== '#/connect'); else if (was !== !!AI && view.id && run && !document.querySelector('dialog[open]')) draw(); return; }
-  if (view.id === id && !document.querySelector('dialog[open]')) { try { run = await get(`/api/runs/${id}`); } catch (x) { if (x.message === 'Log in first.') loggedOut(); return; } if (run.next && copied.delete(id)) location.hash = `#/test/${run.next}`; else draw(); }
+  if (view.id === id) await catchUp();
 }; }
+// Being told about news can fail without a sign, for example when the browser puts the page to sleep. So while a test is running, the page also looks for itself.
+let asked = 0, shown = 0;
+async function catchUp() {
+  const id = view.id, n = ++asked; if (!id || !run || document.querySelector('dialog[open]')) return;
+  try {
+    const [r, a] = await Promise.all([get(`/api/runs/${id}`), get('/api/agent')]); if (view.id !== id || n < shown || document.querySelector('dialog[open]')) return; shown = n;
+    const same = JSON.stringify(r) === JSON.stringify(run) && !!a.agent === !!AI; run = r; AI = a.agent; if (same) return;
+    paintAI(); if (run.next && copied.delete(id)) location.hash = `#/test/${run.next}`; else draw();
+  } catch (x) { if (x.message === 'Log in first.' && ME) loggedOut(); }
+}
+const waiting = () => ME && view.id && run?.id === view.id && !document.hidden && (run.status === 'running' || copied.has(run.id));
+setInterval(() => { if (waiting()) { listen(); catchUp(); } }, 2500);
+for (const e of ['visibilitychange', 'pageshow', 'focus']) addEventListener(e, () => { if (waiting()) catchUp(); }, true);
 route();

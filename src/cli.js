@@ -13,6 +13,7 @@ const HELP = `UserStumble: AI people with different habits try your app and show
   userstumble act type 4 "some text" --who margaret --thought "..."
   userstumble act choose 5 "Option" | scroll down | scroll up | back | press enter | wait   (same --who and --thought)
   userstumble finish --who margaret --result done|gave-up|blocked --thought "..."
+  userstumble local --url http://localhost:3000   A robot check stopped someone, so everyone carries on in a copy running here
   userstumble problem --who margaret --step 4 --severity stops|slows|minor --circle "words on that screen" --title "..." --story "..." --fix "..."
   userstumble report --summary "..." [--good "..."]
 
@@ -26,7 +27,7 @@ const HELP = `UserStumble: AI people with different habits try your app and show
   userstumble stop     Stop the local page
 
 Only test apps you own or have permission to test.`;
-const OPT = { goal: 's', as: 's', who: 's', thought: 's', result: 's', title: 's', story: 's', fix: 's', step: 's', severity: 's', circle: 's', summary: 's', good: 's', run: 's', port: 's', agent: 's', wait: 's', test: 's', url: 's', 'allow-forms': 'b', 'look-only': 'b', 'no-open': 'b', help: 'b', version: 'b' };
+const OPT = { goal: 's', as: 's', who: 's', thought: 's', result: 's', title: 's', story: 's', fix: 's', step: 's', severity: 's', circle: 's', summary: 's', good: 's', run: 's', port: 's', agent: 's', wait: 's', test: 's', url: 's', why: 's', 'allow-forms': 'b', 'look-only': 'b', 'no-open': 'b', help: 'b', version: 'b' };
 const options = Object.fromEntries(Object.entries(OPT).map(([k, t]) => [k, { type: t === 's' ? 'string' : 'boolean' }]));
 const show = (r) => console.log(`${r.text}\nScreenshot: ${r.shot}`);
 
@@ -61,7 +62,8 @@ async function main() {
     }
     case 'look': return show(await call('look', base));
     case 'act': { const [action, target, ...text] = rest; return show(await call('act', { ...base, action, target, text: text.join(' ') || undefined, thought: v.thought })); }
-    case 'finish': { const r = await call('finish', { ...base, result: v.result, thought: v.thought }); return console.log(`${r.text}\n${r.waiting.length ? `Next: userstumble look --who ${r.waiting[0]}` : 'Everyone has finished. Now save up to 3 problems with "userstumble problem", then write "userstumble report".'}`); }
+    case 'finish': { const r = await call('finish', { ...base, result: v.result, thought: v.thought, why: v.why }); return console.log(r.hold ? r.text : `${r.text}\n${r.waiting.length ? `Next: userstumble look --who ${r.waiting[0]}` : 'Everyone has finished. Now save up to 3 problems with "userstumble problem", then write "userstumble report".'}`); }
+    case 'local': { const r = await call('local', { run: v.run, url: v.url }); return console.log(`${r.text}${r.next ? `\nNext: userstumble look --who ${r.next}` : ''}`); }
     case 'problem': return console.log((await call('problem', { ...base, title: v.title, story: v.story, fix: v.fix, step: v.step, severity: v.severity, circle: v.circle })).text);
     case 'report': { const r = await call('report', { run: v.run, summary: v.summary, good: v.good }); return console.log(`${r.text}\nSee it here: ${r.address}/#/test/${r.id}\nAs a file: ${r.file}\n${r.next}`); }
     default: throw new Error(`I don't know "${cmd}". Run userstumble help.`);

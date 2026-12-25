@@ -1,6 +1,6 @@
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { fileURLToPath } from 'node:url';
-import { Runs, loadRun } from './runs.js'; import { everyone, addPerson, removePerson, DEFAULTS, MOST } from './people.js'; import { Jobs } from './jobs.js'; import { AGAIN, TELL } from './brief.js'; import { ideas } from './ideas.js';
-import { HOME, HOME_ID, RUNS, VERSION, closeOldRuns, SERVER_FILE, addApp, listApps, listRuns, removeApp, allow, validId } from './store.js';
+import { Runs, loadRun } from './runs.js'; import { everyone, addPerson, removePerson, DEFAULTS, MOST } from './people.js'; import { Jobs, answers } from './jobs.js'; import { AGAIN, TELL } from './brief.js'; import { ideas } from './ideas.js';
+import { HOME, HOME_ID, RUNS, VERSION, closeOldRuns, SERVER_FILE, addApp, appUrl, listApps, listRuns, removeApp, allow, validId } from './store.js';
 import { Updates, installedIn, isOn } from './update.js'; import { spawn } from 'node:child_process';
 import { auth, whoIs, hasUsers, anyoneReady, NEEDS_LOGIN } from './accounts.js';
 
@@ -18,7 +18,7 @@ export async function serve({ port = Number(process.env.USERSTUMBLE_PORT) || 474
   const api = { start: (b) => {
     if (!anyoneReady()) throw new Error(`Nobody has signed up on this computer yet. Ask the person you are helping to open http://localhost:${server.address().port} and make an account, then run this again. They must do it themselves, because they have to agree to the terms.`);
     notNow(); return runs.start(b);
-  }, wait: async (b, res) => { greeted = true; const r = await jobs.wait(b, res); return r.restarting ? r : { ...r, text: updates.note + r.text }; }, ready: (b) => { notNow(); return jobs.ready(b); }, look: (b) => runs.look(b), act: (b) => runs.act(b), finish: (b) => runs.finish(b), problem: (b) => runs.problem(b), report: async (b) => { const r = await runs.report(b); jobs.finished(); return { ...r, next: `${TELL}\n${AGAIN}` }; }, stop: async () => { setTimeout(shutdown, 50); return { text: 'Stopped.' }; } };
+  }, wait: async (b, res) => { greeted = true; const r = await jobs.wait(b, res); return r.restarting ? r : { ...r, text: updates.note + r.text }; }, ready: (b) => { notNow(); return jobs.ready(b); }, look: (b) => runs.look(b), act: (b) => runs.act(b), finish: (b) => runs.finish(b), local: async (b) => { await answers(appUrl(b.url)); return runs.local(b); }, problem: (b) => runs.problem(b), report: async (b) => { const r = await runs.report(b); jobs.finished(); return { ...r, next: `${TELL}\n${AGAIN}` }; }, stop: async () => { setTimeout(shutdown, 50); return { text: 'Stopped.' }; } };
   // What the page itself may do, for someone who is logged in.
   const page = { test: (b) => { notNow(); return jobs.test(b); }, stop: (b) => jobs.stop(b), allow, ideas, 'app-add': addApp, 'app-remove': removeApp, 'person-add': addPerson, 'person-remove': removePerson };
   const json = (res, code, o) => { res.writeHead(code, { ...BASE, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(o)); };
@@ -48,7 +48,7 @@ export async function serve({ port = Number(process.env.USERSTUMBLE_PORT) || 474
         }
         if (req.headers['x-userstumble-token'] !== token) return json(res, 403, { error: 'Wrong token' });
         const fn = parts[0] === 'api' && Object.hasOwn(api, parts[1]) && api[parts[1]]; if (!fn) return json(res, 404, { error: 'Not found' });
-        jobs.seen(); return json(res, 200, await fn(await body(req), res));
+        jobs.seen(['look', 'act', 'finish', 'local'].includes(parts[1])); return json(res, 200, await fn(await body(req), res));
       }
       if (req.method !== 'GET') return json(res, 405, { error: 'Not allowed' });
       if (url.pathname === '/api/session') return json(res, 200, { signedUp: hasUsers(), user: me && { name: me.name, email: me.email, mustAgree: me.mustAgree } });

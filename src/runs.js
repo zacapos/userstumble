@@ -1,6 +1,6 @@
 import path from 'node:path'; import fs from 'node:fs'; import crypto from 'node:crypto';
 import { DEFAULTS, MOST, SEVERITY, person } from './people.js';
-import { launchBrowser, Tester, describe } from './browser.js';
+import { launchBrowser, Tester, describe } from './browser.js'; import { carryOn } from './brief.js';
 import { appUrl, checkMayTest, LOCAL, RUNS, saveRun, loadRun } from './store.js';
 
 const need = (v, what, min, max) => {
@@ -32,16 +32,19 @@ export class Runs {
     this.live.set(id, L); this.latest = id; this.stopped = false; this.save(L); return this.info(L);
   }
   known(L, who) { if (!Object.hasOwn(L.who, who || '')) throw new Error(`"${who}" is not in this test. In it: ${L.run.people.join(', ')}.`); }
-  info(L) { return { id: L.run.id, who: L.who, lookOnly: L.run.lookOnly, people: L.run.people, url: L.run.url, goal: L.run.goal }; }
+  info(L) { return { id: L.run.id, who: L.who, lookOnly: L.run.lookOnly, people: L.run.people, url: L.run.url, goal: L.run.goal, wall: L.run.wall && this.wayOn(L, L.run.wall) }; }
+  wayOn(L, { who, robot }) { return carryOn({ who, name: L.who[who].name, robot, url: L.run.url, local: LOCAL.test(new URL(L.run.url).hostname) }); }
 
   async tester(L, who) {
     this.known(L, who);
     if (!L.browser.isConnected()) { console.log(new Date().toISOString(), 'The browser closed unexpectedly. Starting it again.'); L.browser = (await launchBrowser()).browser; }
     const now = L.testers[who];
-    if (now) { if (now.browser !== L.browser) { await now.reopen(L.browser); now.moved = true;
+    if (now) { if (now.browser !== L.browser || now.lost) { const was = now.screen && now.signature(); await now.reopen(L.browser); now.lost = false; now.moved = true;
       // What they had typed on this page is gone, which is not their fault, so typing it again costs them nothing.
       const r = L.run.testers[who]; let n = 0; while (r.steps[r.steps.length - 1 - n]?.url === now.screen.url && ['type', 'choose'].includes(r.steps[r.steps.length - 1 - n].action)) n++;
-      if (n) { r.patience += n; now.note('The browser was opened again, so anything typed on this page is gone. Type it again. It is not a problem with the app.'); } } return now; }
+      if (n) { r.patience += n; now.note('The browser was opened again, so anything typed on this page is gone. Type it again. It is not a problem with the app.'); }
+      // Some apps start again a step or two back. That is not their fault either.
+      else if (was && was !== now.signature() && r.steps.length) { r.patience++; now.note('The browser was opened again, and the app went back a little. Do that part again. It is not a problem with the app.'); } } return now; }
     const dir = path.join(RUNS, L.run.id);
     const t = new Tester({ browser: L.browser, who, person: L.who[who], url: L.run.url, allowed: [new URL(L.run.url).host], lookOnly: L.run.lookOnly,
       saveShot: async (w, n, buf) => { const f = `${w}-${String(n).padStart(3, '0')}.jpg`; await fs.promises.writeFile(path.join(dir, f), buf); return f; } });
@@ -64,7 +67,7 @@ export class Runs {
     const L = this.get(run); this.known(L, who); const r = L.run.testers[who];
     if (r?.result) throw new Error(`${L.who[who].name} has already finished.`);
     thought = need(thought, 'What they are thinking (--thought)', 5, 300);
-    const t = await this.tester(L, who);
+    delete L.run.wall; const t = await this.tester(L, who);
     if (r.patience <= 0) throw new Error(`${L.who[who].name} has run out of patience and can only finish now.`);
     if (t.moved) { t.moved = false; throw new Error('The browser closed by itself and was opened again on the same page. Look again, then carry on.'); }
     if (t.busy) throw new Error('Still doing the last thing. Wait for it to finish.');
@@ -77,17 +80,36 @@ export class Runs {
       this.collect(L, who); this.save(L); return { step: r.steps.length, ...v };
     } finally { t.busy = false; }
   }
-  async finish({ run, who, result, thought }) {
+  async finish({ run, who, result, thought, why }) {
     const L = this.get(run); this.known(L, who); const r = L.run.testers[who];
     if (!r?.steps.length && !L.testers[who]) throw new Error(`${L.who[who].name} has not looked at the app yet.`);
     if (r.result) throw new Error(`${L.who[who].name} has already finished.`);
     if (!['done', 'gave-up', 'blocked'].includes(result)) throw new Error('The result must be done, gave-up or blocked.');
     if (result === 'blocked' && !L.testers[who]?.robot) throw new Error('Blocked is only for a robot check, and none was seen. Use done or gave-up.');
     thought = need(thought, 'Their last thought (--thought)', 5, 400);
+    // Nobody is sent home by a robot check until a copy on this computer has been tried, or there is a reason it cannot be.
+    if (result === 'blocked') { if (why) L.run.stuck = need(why, 'The reason (--why)', 15, 300); if (!L.run.stuck) { L.run.wall = { who, robot: L.testers[who].robot, at: Date.now() }; this.save(L); return { hold: true, text: this.wayOn(L, L.run.wall), waiting: [who] }; } delete L.run.wall; }
     const t = L.testers[who], shot = t.screen.shot; // no browser needed to finish
     r.steps.push({ n: r.steps.length + 1, action: result, label: '', thought, shot, after: shot, url: t.screen.url, notes: [], at: Date.now(), seen: seenOn(t.screen) });
     r.result = result; if (result === 'blocked') r.robot = t.robot; r.status = 'finished'; this.collect(L, who); await t.close(); this.save(L);
     return { text: `${L.who[who].name} ${{ done: 'got there', 'gave-up': 'gave up', blocked: 'was stopped by a robot check' }[result]} after ${r.steps.length - 1} actions.`, waiting: L.run.people.filter((p) => !L.run.testers[p].result) };
+  }
+  // The app is running on this computer, so the same people carry on there.
+  async local({ run, url }) {
+    const L = this.get(run), u = appUrl(url); if (!LOCAL.test(u.hostname)) throw new Error('The copy has to be running on this computer, with an address like http://localhost:3000');
+    const met = L.run.wall || L.run.stuck || Object.values(L.testers).some((t) => t.robot); if (!met) throw new Error('This is only for when a robot check has stopped someone. Carry on with the test.');
+    if (!L.browser.isConnected()) L.browser = (await launchBrowser()).browser;
+    if (!LOCAL.test(new URL(L.run.url).hostname)) L.run.copyOf ||= L.run.url;
+    Object.assign(L.run, { url: u.href, lookOnly: false }); const back = [];
+    for (const who of L.run.people) {
+      const t = L.testers[who], r = L.run.testers[who]; if (!t || (r.result && r.result !== 'blocked')) continue;
+      if (r.result) { r.steps.pop(); r.result = null; r.status = 'testing'; delete r.robot; }
+      // What they did on the page that stopped them has to be done again, which is not their fault.
+      const at = t.screen?.url; for (let n = r.steps.length; n && r.steps[n - 1].url === at; n--) r.patience++;
+      t.browser = L.browser; await t.move(u.href); back.push(who);
+    }
+    delete L.run.wall; delete L.run.stuck; this.save(L); const next = back[0] || L.run.people.find((p) => !L.run.testers[p].result);
+    return { text: 'Everyone carries on in the copy on this computer. Leave it running until the test is finished.', next };
   }
   problem({ run, title, story, fix, who, step, circle, severity = 'slows' }) {
     const L = this.get(run); if (L.run.problems.length >= 3) throw new Error('Only the top 3 problems count, and there are already 3. Pick the three that matter most.');
@@ -115,6 +137,7 @@ export function markdown(run) {
   const o = [`# UserStumble report`, '', `**App:** ${run.url}  `, `**Goal:** ${run.goal}`, '', run.summary, ''];
   if (run.good) o.push(`**What worked:** ${run.good}`, '');
   o.push('## Who got there', '', ...run.people.map((p) => { const t = run.testers[p]; return `- ${run.who[p].name}: ${t.result === 'done' ? 'reached the goal' : t.result === 'gave-up' ? 'gave up' : t.result === 'blocked' ? 'was stopped by a robot check' : 'did not finish'} after ${t.steps.filter((s) => !['done', 'gave-up', 'blocked'].includes(s.action)).length} actions`; }), '');
+  if (run.copyOf) o.push(`Finished in a copy on this computer (${run.url}), where the robot check has a test mode.`, ''); if (run.stuck) o.push(`Why it could not carry on in a copy: ${run.stuck}`, '');
   o.push('## Top problems', ''); if (!run.problems.length) o.push('None found.', '');
   run.problems.forEach((p, i) => o.push(`### ${i + 1}. ${p.title}`, '', `*${SEVERITY[p.severity]}. Seen by: ${run.who[p.who].name}, step ${p.step}, on ${p.url}*`, '', p.story, '', `**Fix:** ${p.fix}`, ''));
   if (run.found.length) o.push('## Found automatically', '', ...run.found.map((f) => `- ${f.kind}: ${f.text} (${f.page})`), '');

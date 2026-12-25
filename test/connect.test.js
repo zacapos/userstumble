@@ -24,7 +24,7 @@ test('an assistant with the code sends the same people back in, and the page fol
   const waiting = async () => { const w = post('wait', { agent: 'Codex', seconds: 30 }); await new Promise((r) => setTimeout(r, 60)); return { w }; };
   const a = await waiting(), { id } = await page('test', { url: base + 'robot.html', goal: 'Sign up', people: ['sam'] }); await a.w;
   await post('look', { who: 'sam' }); await assert.rejects(post('ready', { test: id, url: base }), /Another test is running/);
-  await post('finish', { who: 'sam', result: 'blocked', thought: 'It thinks I am a robot.' }); await post('report', { summary: 'A robot check stopped Sam at the door.' });
+  await post('finish', { who: 'sam', result: 'blocked', thought: 'It thinks I am a robot.', why: 'The code for this app is somewhere else.' }); await post('report', { summary: 'A robot check stopped Sam at the door.' });
   await assert.rejects(post('ready', { test: id, url: 'https://example.com' }), /on this computer/); await assert.rejects(post('ready', { test: id, url: 'http://localhost:9' }), /Nothing answered/); await assert.rejects(post('ready', { test: 'nope-nope', url: base }), /not on this computer/);
   const b = await waiting(); assert.match((await post('ready', { test: id, url: base })).text, /testing it now/); assert.match((await b.w).text, /look --who sam/);
   const next = await read(`/api/runs/${(await read(`/api/runs/${id}`)).next}`); assert.deepEqual([next.goal, next.people, next.copyOf, next.lookOnly], ['Sign up', ['sam'], base + 'robot.html', false]); await page('stop', { run: next.id });

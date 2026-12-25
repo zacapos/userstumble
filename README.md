@@ -9,7 +9,7 @@
 Free to use. It runs on your computer and uses the AI assistant you already have.
 
 [![Tests](https://github.com/zacapos/userstumble/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/zacapos/userstumble/actions/workflows/test.yml)
-[![Version](https://img.shields.io/badge/version-1.1.1-black)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.2.0-black)](CHANGELOG.md)
 [![Node](https://img.shields.io/badge/node-20%2B-black)](https://nodejs.org)
 [![Licence](https://img.shields.io/badge/licence-PolyForm%20Shield-black)](LICENSE.md)
 
