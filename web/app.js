@@ -11,7 +11,7 @@ const arrow = () => svg('0 0 20 20', '', { d: 'M2 10h15M11 3.500 17.500 10 11 16
 const RINGS = ['M66 7C41 0 9 15 5 46c-4 31 23 50 52 47 30-3 43-27 37-53C88 13 60 1 30 13', 'M38 9C12 18-2 44 8 68c10 23 41 31 66 21 24-10 30-38 17-60C78 8 48 1 22 16c-6 4-11 9-14 15', 'M79 17C58-1 24 3 10 27-4 52 8 82 37 92c28 9 57-6 60-34C100 31 77 8 47 7'];
 const pen = (i = 0, halo) => { const s = svg('0 0 100 100', 'pen', ...(halo ? [{ d: RINGS[i % 3], class: 'halo' }] : []), { d: RINGS[i % 3], class: 'line' }); s.setAttribute('preserveAspectRatio', 'none'); return s; };
 const logo = () => svg('0 0 32 32', '', { d: 'M20.500 4.200C12 2.400 3.900 7.900 3.500 16.200c-.4 8.100 6.200 12.700 13.400 12.100 7.500-.5 11.900-6.700 10.800-13.400C26.600 7.900 19.100 4.400 11 6.900', fill: 'none', stroke: 'currentColor', 'stroke-width': 2.8, 'stroke-linecap': 'round' }, { d: 'M15.700 13a3.400 3.400 0 1 0 0 6.800 3.400 3.400 0 0 0 0-6.800z', fill: 'currentColor' });
-document.querySelector('.brand').append(logo(), h('span', {}, 'UserStumble'));
+document.querySelector('.brand').setAttribute('aria-label', 'UserStumble, home'); document.querySelector('.brand').append(logo(), h('span', {}, 'UserStumble'));
 function paintTheme() { const to = root.dataset.theme === 'dark' ? 'light' : 'dark'; for (const b of document.querySelectorAll('.theme')) { if (!b.firstChild) b.append(h('i')); b.setAttribute('aria-label', `Switch to ${to}`); b.title = `Switch to ${to}`; } }
 document.addEventListener('click', (e) => { if (!e.target.closest?.('.theme')) return; smooth(() => { root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'; }); try { localStorage.setItem('theme', root.dataset.theme); } catch {} paintTheme(); });
 const smooth = (f) => (document.startViewTransition && !document.hidden ? (() => { const t = document.startViewTransition(f); t.ready.catch(() => {}); return t.finished.catch(() => {}); })() : f());
@@ -106,7 +106,7 @@ function connect(first) {
   const mcp = kind === 'MCP', title = pending ? 'One last thing: connect your AI' : first ? 'First, connect your AI' : 'Connect your AI';
   main.replaceChildren(h('div', { className: 'ask' }, h('h1', { className: 'huge' }, title), h('p', { className: 'lead' }, 'It plays the people who test your app, using the plan you already have.'),
     h('ol', { className: 'how' },
-      h('li', {}, h('h2', {}, 'Pick the one you build with'), h('div', { className: 'kinds', role: 'group', 'aria-label': 'Your AI' }, Object.keys(KINDS).map((k) => h('button', { type: 'button', 'aria-pressed': String(k === kind), onclick: () => { kind = k; connect(first); main.querySelector('[aria-pressed=true]').focus(); } }, k)))),
+      h('li', {}, h('h2', {}, 'Pick the one you build with'), h('div', { className: 'kinds', role: 'group', 'aria-label': 'Your AI' }, Object.keys(KINDS).map((k) => h('button', { type: 'button', 'aria-pressed': String(k === kind), onclick: () => { kind = k; connect(first); main.querySelector('[aria-pressed=true]').focus(); } }, k))), h('p', { className: 'grey' }, 'Don\u2019t have one? ', h('a', { className: 't', href: 'https://zacapos.github.io/userstumble/questions.html', target: '_blank', rel: 'noopener' }, 'See what you need'))),
       h('li', {}, h('h2', {}, 'Copy this'), h('div', { className: 'script', tabIndex: 0 }, KINDS[kind]), copyBtn('Copy', () => KINDS[kind], 'Copied')),
       h('li', {}, h('h2', {}, mcp ? 'Add it to your AI\u2019s MCP settings, then say:' : `Paste it into ${kind === 'Something else' ? 'your AI' : kind} and press enter`), mcp && h('p', { className: 'grey' }, '"Use the UserStumble tool wait_for_job and do what it says."'), h('p', { className: 'grey now' }, pending ? 'Your test starts by itself once it connects' : 'This page moves on by itself once it connects'))),
     first && h('button', { type: 'button', className: 't later', onclick: () => { later = true; home(); } }, 'Not now')));
@@ -149,7 +149,7 @@ function authForm(title, lead, parts, button, send, alt) {
 }
 function signup() {
   const [n, , ni] = field('Name', { type: 'text', autocomplete: 'name' }), [e, , ei] = field('Email', { type: 'email', autocomplete: 'email' }), [p, ph, pi] = field('Password', { type: 'password', autocomplete: 'new-password' }, 'At least 10 characters'), [box, bi] = agreeBox();
-  authForm('Make an account', '', [n, e, p, ph, box], 'Sign up', () => post('signup', { name: ni.value, email: ei.value, password: pi.value, agree: bi.checked }), SIGNED && ['Already have one? ', h('a', { className: 't', href: '#/login' }, 'Log in')]); ni.focus({ preventScroll: true });
+  authForm('Make an account', 'AI people try your app and show you where they got stuck. Your account stays on this computer.', [n, e, p, ph, box], 'Sign up', () => post('signup', { name: ni.value, email: ei.value, password: pi.value, agree: bi.checked }), SIGNED && ['Already have one? ', h('a', { className: 't', href: '#/login' }, 'Log in')]); ni.focus({ preventScroll: true });
 }
 function login() {
   const [e, , ei] = field('Email', { type: 'email', autocomplete: 'email' }), [p, , pi] = field('Password', { type: 'password', autocomplete: 'current-password' });

@@ -6,6 +6,11 @@ What changed in each version, newest first.
 - Middle number (v1.1.0): something new
 - Last number (v1.0.2): small fixes
 
+## v1.1.1 (25 December 2026)
+
+- The sign-up page now says what UserStumble does. We found this by having UserStumble test itself
+- The page where you connect your AI now says where to look if you do not have one
+
 ## v1.1.0 (23 December 2026)
 
 - UserStumble now updates itself, between tests. If an update does not work, it puts the old version back
