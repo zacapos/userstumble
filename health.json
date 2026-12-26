@@ -1,0 +1,73 @@
+{
+ "updated": "2026-12-26T15:32:49.473Z",
+ "checks": {
+  "Watch": {
+   "ok": true,
+   "at": "2026-12-26T13:28:53Z",
+   "id": 51954181921
+  },
+  "Tests": {
+   "ok": true,
+   "at": "2026-12-26T00:16:30Z",
+   "id": 51869290375
+  },
+  "Mac": {
+   "ok": true,
+   "at": "2026-12-26T07:59:16Z",
+   "id": 51917848469
+  },
+  "Release": {
+   "ok": true,
+   "at": "2026-12-26T07:59:28Z",
+   "id": 51918719802
+  }
+ },
+ "version": {
+  "tag": "v1.2.0",
+  "at": "2026-12-26T00:25:53Z"
+ },
+ "fixes": [],
+ "problems": [
+  {
+   "id": 51805229770,
+   "check": "Mac",
+   "what": "A test, the install or updating failed on Mac",
+   "at": "2026-12-25T15:12:56Z",
+   "sha": "ae1f2fad2a7c692ad42ed5e6ccbeabb2c1f1f805",
+   "fixed": "2026-12-26T00:25:44Z",
+   "how": "Do not mistake a slow computer for a frozen app"
+  }
+ ],
+ "days": {
+  "2026-12-23": {
+   "installs": 4,
+   "updates": 0,
+   "stars": 1,
+   "visits": 6
+  },
+  "2026-12-24": {
+   "installs": 4,
+   "updates": 0,
+   "stars": 1,
+   "visits": 6
+  },
+  "2026-12-25": {
+   "installs": 4,
+   "updates": 0,
+   "stars": 1,
+   "visits": 10
+  },
+  "2026-12-26": {
+   "installs": 4,
+   "updates": 0,
+   "stars": 1,
+   "visits": 14
+  },
+  "2026-12-27": {
+   "installs": 4,
+   "updates": 0,
+   "stars": 1,
+   "visits": 14
+  }
+ }
+}
