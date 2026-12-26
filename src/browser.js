@@ -122,16 +122,23 @@ export class Tester {
       p.goBack({ timeout: 5000 }).catch(() => p.goto(this.url).catch(() => {}));
     });
   }
+  // A slow computer is not a frozen page. An empty page is timed too, and if that one is slow, the app gets longer to answer.
+  async answer(p, ms) {
+    try { return await soon(p, ms); } catch (e) { if (e.message !== FROZEN) throw e; }
+    const t0 = Date.now(); let c;
+    try { c = await soon(this.browser.newContext(), 10000); await soon(c.newPage().then((q) => q.evaluate(() => 1)), 10000); } catch { /* slow as well */ } finally { c?.close().catch(() => {}); }
+    return soon(p, Math.min(20000, Math.max(2000, (Date.now() - t0) * 3)));
+  }
   async settle() {
     await sleep(250); if (this.tabs.size) await Promise.all(this.tabs);
     await this.page.waitForLoadState('domcontentloaded', { timeout: 8000 }).catch(() => {});
     await this.page.waitForLoadState('networkidle', { timeout: 2500 }).catch(() => {});
-    await soon(this.page.evaluate(holdStill), 6000).catch((e) => { if (e.message === FROZEN) throw e; });
+    await this.answer(this.page.evaluate(holdStill), 6000).catch((e) => { if (e.message === FROZEN) throw e; });
   }
   async look() {
     const args = { words: this.person.words, skims: this.person.skims };
     for (let i = 0; ; i++) {
-      try { this.screen = await soon(this.page.evaluate(readScreen, args), 10000); break; }
+      try { this.screen = await this.answer(this.page.evaluate(readScreen, args), 10000); break; }
       catch (e) { if (i >= 2 || e.message === FROZEN) throw e; await sleep(600); }
     }
     for (const f of await soon(this.page.evaluate(findFaults, this.person.device === 'phone'), 8000).catch(() => [])) this.spot(f.kind, f.text);

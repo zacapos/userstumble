@@ -11,3 +11,7 @@ test('an app that stops halfway is explained', async () => {
   const t = new Tester({ browser, who: 'sam', person: PEOPLE.sam, url: u, allowed: [new URL(u).host], lookOnly: false, saveShot: async () => '' });
   try { await t.open(); s.close(); s.closeAllConnections(); await press(t, 'Go'); assert.match(t.takeNotes().join(), /did not answer/); } finally { await t.close(); }
 });
+test('a slow computer is not blamed on the app', async () => {
+  const later = (ms) => new Promise((k) => setTimeout(k, ms, 'here')), pretend = (ms) => new Tester({ browser: { newContext: async () => { await later(ms); return { newPage: async () => ({ evaluate: async () => 1 }), close: async () => {} }; } }, url });
+  assert.equal(await pretend(1600).answer(later(3500), 300), 'here'); await assert.rejects(pretend(0).answer(later(3500), 300), /froze/);
+});

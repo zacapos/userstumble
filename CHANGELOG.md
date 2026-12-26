@@ -11,6 +11,7 @@ What changed in each version, newest first.
 - A robot check no longer ends a test. Your assistant runs a copy of your app on your computer, and everyone carries on from the same page
 - The page you watch a test on no longer gets stuck. It now checks for news by itself
 - If the test browser closes by itself, people now keep their place
+- A slow computer is no longer mistaken for an app that froze
 
 ## v1.1.1 (25 December 2026)
 
