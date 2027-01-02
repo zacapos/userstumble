@@ -20,7 +20,7 @@ export async function serve({ port = Number(process.env.USERSTUMBLE_PORT) || 474
     notNow(); return runs.start(b);
   }, wait: async (b, res) => { greeted = true; const r = await jobs.wait(b, res); return r.restarting ? r : { ...r, text: updates.note + r.text }; }, ready: (b) => { notNow(); return jobs.ready(b); }, look: (b) => runs.look(b), act: (b) => runs.act(b), finish: (b) => runs.finish(b), local: async (b) => { await answers(appUrl(b.url)); return runs.local(b); }, problem: (b) => runs.problem(b), report: async (b) => { const r = await runs.report(b); jobs.finished(); return { ...r, next: `${TELL}\n${AGAIN}` }; }, stop: async () => { setTimeout(shutdown, 50); return { text: 'Stopped.' }; } };
   // What the page itself may do, for someone who is logged in.
-  const page = { test: (b) => { notNow(); return jobs.test(b); }, stop: (b) => jobs.stop(b), allow, ideas, 'app-add': addApp, 'app-remove': removeApp, 'person-add': addPerson, 'person-remove': removePerson };
+  const page = { test: (b) => { notNow(); return jobs.test(b); }, stop: (b) => jobs.stop(b), disagree: (b) => runs.disagree(b), allow, ideas, 'app-add': addApp, 'app-remove': removeApp, 'person-add': addPerson, 'person-remove': removePerson };
   const json = (res, code, o) => { res.writeHead(code, { ...BASE, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(o)); };
   const file = (res, f, cache) => fs.readFile(f, (e, d) => { if (e) return json(res, 404, { error: 'Not found' }); res.writeHead(200, { ...BASE, 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream', 'Cache-Control': cache }); res.end(d); });
 

@@ -1,7 +1,7 @@
 import path from 'node:path'; import fs from 'node:fs'; import crypto from 'node:crypto';
 import { DEFAULTS, MOST, SEVERITY, person } from './people.js';
-import { launchBrowser, Tester, describe } from './browser.js'; import { carryOn } from './brief.js';
-import { appUrl, checkMayTest, LOCAL, RUNS, saveRun, loadRun } from './store.js';
+import { launchBrowser, Tester, describe } from './browser.js'; import { carryOn, decided } from './brief.js';
+import { appUrl, checkMayTest, LOCAL, RUNS, saveRun, loadRun, settled } from './store.js';
 
 const need = (v, what, min, max) => {
   const s = String(v ?? '').trim();
@@ -32,7 +32,8 @@ export class Runs {
     this.live.set(id, L); this.latest = id; this.stopped = false; this.save(L); return this.info(L);
   }
   known(L, who) { if (!Object.hasOwn(L.who, who || '')) throw new Error(`"${who}" is not in this test. In it: ${L.run.people.join(', ')}.`); }
-  info(L) { return { id: L.run.id, who: L.who, lookOnly: L.run.lookOnly, people: L.run.people, url: L.run.url, goal: L.run.goal, wall: L.run.wall && this.wayOn(L, L.run.wall) }; }
+  info(L) { return { id: L.run.id, who: L.who, lookOnly: L.run.lookOnly, people: L.run.people, url: L.run.url, goal: L.run.goal, wall: L.run.wall && this.wayOn(L, L.run.wall), decided: this.left(L).length ? '' : decided(settled(L.run)) }; }
+  left(L) { return L.run.people.filter((p) => !L.run.testers[p].result); }
   wayOn(L, { who, robot }) { return carryOn({ who, name: L.who[who].name, robot, url: L.run.url, local: LOCAL.test(new URL(L.run.url).hostname) }); }
 
   async tester(L, who) {
@@ -92,7 +93,8 @@ export class Runs {
     const t = L.testers[who], shot = t.screen.shot; // no browser needed to finish
     r.steps.push({ n: r.steps.length + 1, action: result, label: '', thought, shot, after: shot, url: t.screen.url, notes: [], at: Date.now(), seen: seenOn(t.screen) });
     r.result = result; if (result === 'blocked') r.robot = t.robot; r.status = 'finished'; this.collect(L, who); await t.close(); this.save(L);
-    return { text: `${L.who[who].name} ${{ done: 'got there', 'gave-up': 'gave up', blocked: 'was stopped by a robot check' }[result]} after ${r.steps.length - 1} actions.`, waiting: L.run.people.filter((p) => !L.run.testers[p].result) };
+    const waiting = this.left(L), no = waiting.length ? '' : decided(settled(L.run));
+    return { text: `${L.who[who].name} ${{ done: 'got there', 'gave-up': 'gave up', blocked: 'was stopped by a robot check' }[result]} after ${r.steps.length - 1} actions.${no ? `\n\n${no}\n` : ''}`, waiting };
   }
   // The app is running on this computer, so the same people carry on there.
   async local({ run, url }) {
@@ -127,6 +129,13 @@ export class Runs {
     L.run.summary = need(summary, 'The summary', 20, 500); if (good) L.run.good = need(good, 'What worked', 5, 300);
     await this.close(L, 'finished'); fs.writeFileSync(path.join(RUNS, L.run.id, 'report.md'), markdown(L.run)); return { text: 'The report is ready.', id: L.run.id, file: path.join(RUNS, L.run.id, 'report.md') };
   }
+  // The owner can say, on the page, that something is not a problem. It is left out of the fixes, and later tests are told.
+  disagree({ run, n, no }) {
+    const r = loadRun(run), p = Number.isInteger(n) && r?.problems[n - 1]; if (!p) throw new Error('That problem is not on this computer.');
+    if (this.live.has(r.id)) throw new Error('Wait for this test to finish first.');
+    if (no === true) p.no = true; else delete p.no;
+    saveRun(r); const f = path.join(RUNS, r.id, 'report.md'); if (fs.existsSync(f)) fs.writeFileSync(f, markdown(r)); this.emit(r.id); return {};
+  }
   async close(L, status) { await Promise.all(Object.values(L.testers).map((t) => t.close())); await Promise.race([L.browser.close().catch(() => {}), new Promise((k) => setTimeout(k, 5000))]); L.run.status = status; this.save(L); this.live.delete(L.run.id); if (this.latest === L.run.id) this.latest = null; }
   async stop({ run }) { const L = this.live.get(run); if (L) { await this.close(L, 'stopped'); this.stopped = true; } return {}; }
   async closeAll() { for (const L of [...this.live.values()]) await this.close(L, 'stopped'); }
@@ -138,8 +147,9 @@ export function markdown(run) {
   if (run.good) o.push(`**What worked:** ${run.good}`, '');
   o.push('## Who got there', '', ...run.people.map((p) => { const t = run.testers[p]; return `- ${run.who[p].name}: ${t.result === 'done' ? 'reached the goal' : t.result === 'gave-up' ? 'gave up' : t.result === 'blocked' ? 'was stopped by a robot check' : 'did not finish'} after ${t.steps.filter((s) => !['done', 'gave-up', 'blocked'].includes(s.action)).length} actions`; }), '');
   if (run.copyOf) o.push(`Finished in a copy on this computer (${run.url}), where the robot check has a test mode.`, ''); if (run.stuck) o.push(`Why it could not carry on in a copy: ${run.stuck}`, '');
-  o.push('## Top problems', ''); if (!run.problems.length) o.push('None found.', '');
-  run.problems.forEach((p, i) => o.push(`### ${i + 1}. ${p.title}`, '', `*${SEVERITY[p.severity]}. Seen by: ${run.who[p.who].name}, step ${p.step}, on ${p.url}*`, '', p.story, '', `**Fix:** ${p.fix}`, ''));
+  o.push('## Top problems', ''); const top = run.problems.filter((p) => !p.no), no = run.problems.filter((p) => p.no); if (!top.length) o.push(no.length ? 'None left.' : 'None found.', '');
+  top.forEach((p, i) => o.push(`### ${i + 1}. ${p.title}`, '', `*${SEVERITY[p.severity]}. Seen by: ${run.who[p.who].name}, step ${p.step}, on ${p.url}*`, '', p.story, '', `**Fix:** ${p.fix}`, ''));
+  if (no.length) o.push('## The owner does not agree with', '', ...no.map((p) => `- ${p.title}`), '');
   if (run.found.length) o.push('## Found automatically', '', ...run.found.map((f) => `- ${f.kind}: ${f.text} (${f.page})`), '');
   o.push('*These testers are AI. They are good at catching confusing steps, but they do not replace trying your app with real people.*', '');
   return o.join('\n');

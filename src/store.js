@@ -22,6 +22,13 @@ export function listRuns() {
     .map((r) => ({ id: r.id, url: r.url, copyOf: r.copyOf, goal: r.goal, status: r.status, createdAt: r.createdAt, people: r.people, problems: r.problems.length, cover: r.people.map((w) => ({ who: w, shot: r.testers[w].firstShot })).find((c) => c.shot) || null, results: Object.fromEntries(r.people.map((p) => [p, r.testers[p].result])) }));
 }
 
+// Problems the owner did not agree with, from every test of the same app, newest first.
+export function settled(run) {
+  const host = (r) => hostOf(r.copyOf || r.url), seen = new Map();
+  for (const { id } of listRuns().filter((r) => host(r) === host(run))) for (const p of loadRun(id)?.problems || []) if (p.no && !seen.has(p.title)) seen.set(p.title, { title: p.title, page: URL.canParse(p.url) ? new URL(p.url).pathname : '' });
+  return [...seen.values()].slice(0, 20);
+}
+
 // A test cannot outlive the program that was running it, so any left over from a crash or a restart is over.
 export function closeOldRuns() { for (const { id, status } of listRuns()) if (status === 'running') saveRun({ ...loadRun(id), status: 'stopped' }); }
 

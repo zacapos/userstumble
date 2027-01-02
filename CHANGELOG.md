@@ -6,6 +6,10 @@ What changed in each version, newest first.
 - Middle number (v1.1.0): something new
 - Last number (v1.0.2): small fixes
 
+## v1.3.0 (2 January 2027)
+
+- You can now say "I don't agree" to a problem. It is left out of the fixes, and your AI is told not to bring it up in later tests of that app. This came from someone who used UserStumble and disagreed with a suggestion
+
 ## v1.2.0 (25 December 2026)
 
 - A robot check no longer ends a test. Your assistant runs a copy of your app on your computer, and everyone carries on from the same page
