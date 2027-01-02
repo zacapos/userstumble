@@ -1,0 +1,118 @@
+{
+ "updated": "2027-01-02T11:01:02.930Z",
+ "checks": {
+  "Watch": {
+   "ok": true,
+   "at": "2027-01-02T06:48:04Z",
+   "id": 53261925193
+  },
+  "Tests": {
+   "ok": true,
+   "at": "2027-01-02T09:35:04Z",
+   "id": 53278905107
+  },
+  "Mac": {
+   "ok": true,
+   "at": "2027-01-02T06:52:28Z",
+   "id": 53262262214
+  },
+  "Release": {
+   "ok": true,
+   "at": "2027-01-02T06:52:32Z",
+   "id": 53262657983
+  }
+ },
+ "version": {
+  "tag": "v1.3.0",
+  "at": "2027-01-02T11:00:51Z"
+ },
+ "fixes": [],
+ "problems": [
+  {
+   "id": 51998921311,
+   "check": "Mac",
+   "what": "A test, the install or updating failed on Mac",
+   "at": "2026-12-26T19:43:23Z",
+   "sha": "7a51d317af82a8d826ffb8a1d52df82d8c155f44",
+   "fixed": "2026-12-26T20:00:45Z",
+   "how": "It passed when tried again. Nothing needed changing."
+  },
+  {
+   "id": 51805229770,
+   "check": "Mac",
+   "what": "A test, the install or updating failed on Mac",
+   "at": "2026-12-25T15:12:56Z",
+   "sha": "ae1f2fad2a7c692ad42ed5e6ccbeabb2c1f1f805",
+   "fixed": "2026-12-26T00:25:44Z",
+   "how": "Do not mistake a slow computer for a frozen app"
+  }
+ ],
+ "days": {
+  "2026-12-23": {
+   "installs": 4,
+   "updates": 0,
+   "stars": 1,
+   "visits": 6
+  },
+  "2026-12-24": {
+   "installs": 4,
+   "updates": 0,
+   "stars": 1,
+   "visits": 6
+  },
+  "2026-12-25": {
+   "installs": 4,
+   "updates": 0,
+   "stars": 1,
+   "visits": 10
+  },
+  "2026-12-26": {
+   "installs": 4,
+   "updates": 0,
+   "stars": 1,
+   "visits": 14
+  },
+  "2026-12-27": {
+   "installs": 4,
+   "updates": 0,
+   "stars": 1,
+   "visits": 14
+  },
+  "2026-12-28": {
+   "installs": 4,
+   "updates": 0,
+   "stars": 1,
+   "visits": 15
+  },
+  "2026-12-29": {
+   "installs": 4,
+   "updates": 0,
+   "stars": 1,
+   "visits": 16
+  },
+  "2026-12-30": {
+   "installs": 4,
+   "updates": 0,
+   "stars": 1,
+   "visits": 16
+  },
+  "2026-12-31": {
+   "installs": 4,
+   "updates": 0,
+   "stars": 1,
+   "visits": 17
+  },
+  "2027-01-01": {
+   "installs": 4,
+   "updates": 0,
+   "stars": 0,
+   "visits": 18
+  },
+  "2027-01-02": {
+   "installs": 4,
+   "updates": 0,
+   "stars": 0,
+   "visits": 18
+  }
+ }
+}
